@@ -422,6 +422,7 @@ fragments:
       - 'tree:tools/testing/selftests/proc/config'
       - 'tree:tools/testing/selftests/ptrace/config'
       - 'tree:tools/testing/selftests/ring-buffer/config'
+      - 'tree:tools/testing/selftests/riscv/config'
       - 'tree:tools/testing/selftests/rlimits/config'
       - 'tree:tools/testing/selftests/rseq/config'
       - 'tree:tools/testing/selftests/seccomp/config'
