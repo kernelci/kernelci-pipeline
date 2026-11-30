@@ -11,8 +11,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import kernelci.api.helper
 import pytest
 import requests
+from jinja2 import Environment, FileSystemLoader
 from kernelci.api.models import KbuildData
 from kubernetes import client
 from kubernetes.client.exceptions import ApiException
@@ -140,8 +142,8 @@ def monitor(tmp_path):
     api.node.find.return_value = [node]
     api.node.get.side_effect = lambda _: copy.deepcopy(node)
     # Exercise the API's data schema rather than accepting arbitrary error codes.
-    api.node.update.side_effect = lambda node: KbuildData.model_validate(
-        node["data"]
+    api.node.update.side_effect = (
+        lambda node, **kwargs: KbuildData.model_validate(node["data"])
     )
     worker.node = node
     worker.clock = 0
@@ -1172,7 +1174,7 @@ def eviction(monitor):
         return body
 
     target.create_namespaced_job.side_effect = create
-    monitor._api.node.update.side_effect = lambda value: node.update(
+    monitor._api.node.update.side_effect = lambda value, **kwargs: node.update(
         copy.deepcopy(value)
     )
 
@@ -1211,7 +1213,7 @@ def test_eviction_moves_existing_node_to_idle_context(monitor, eviction):
     assert monitor.node["id"] == "node-1"
     assert monitor.node["state"] == "running" and monitor.node["result"] is None
     assert (
-        monitor.node["debug"]["k8s_failovers"][0]["job_id"] == job.metadata.name
+        monitor.node["debug"]["k8s_evictions"][0]["job_id"] == job.metadata.name
     )
     clusters["busy"][0].create_namespaced_job.assert_not_called()
     clusters["cluster-a"][0].create_namespaced_job.assert_not_called()
@@ -1221,7 +1223,13 @@ def test_eviction_moves_existing_node_to_idle_context(monitor, eviction):
 def test_reconcile_recovers_interrupted_handoff(monitor, eviction):
     job, _, clusters, reconcile = eviction
     source, target = clusters["cluster-a"][0], clusters["idle"][0]
-    monitor._api.node.update.side_effect = TimeoutError()
+
+    def fail_assignment(value, **kwargs):
+        if value["data"]["job_context"] != "cluster-a":
+            raise TimeoutError()
+        monitor.node.update(copy.deepcopy(value))
+
+    monitor._api.node.update.side_effect = fail_assignment
     with pytest.raises(TimeoutError):
         reconcile()
     target.patch_namespaced_job.assert_not_called()
@@ -1232,8 +1240,8 @@ def test_reconcile_recovers_interrupted_handoff(monitor, eviction):
     pending = target.create_namespaced_job.call_args.args[1]
     target.create_namespaced_job.side_effect = ApiException(status=409)
     target.read_namespaced_job.return_value = pending
-    monitor._api.node.update.side_effect = lambda value: monitor.node.update(
-        copy.deepcopy(value)
+    monitor._api.node.update.side_effect = (
+        lambda value, **kwargs: monitor.node.update(copy.deepcopy(value))
     )
     target.patch_namespaced_job.side_effect = TimeoutError()
     with pytest.raises(TimeoutError):
@@ -1245,6 +1253,7 @@ def test_reconcile_recovers_interrupted_handoff(monitor, eviction):
         monitor.node, {pending.metadata.name: pending}, {}, clusters["idle"][1]
     )
     assert target.patch_namespaced_job.call_count == 2
+    assert len(monitor.node["debug"]["k8s_evictions"]) == 1
     assert target.create_namespaced_job.call_count == 2
     source.patch_namespaced_job.assert_called_once()
 
@@ -1270,6 +1279,12 @@ def test_no_failover_without_eligible_eviction(monitor, eviction, case):
     for batch, _ in clusters.values():
         batch.create_namespaced_job.assert_not_called()
     assert monitor.node["state"] == ("running" if case == "running" else "done")
+    history = (monitor.node.get("debug") or {}).get("k8s_evictions", [])
+    if case in {"oom", "running"}:
+        assert history == []
+    else:
+        assert [a["context"] for a in history] == ["cluster-a"]
+        assert history[0]["job_uid"] == job.metadata.uid
 
 
 @pytest.mark.parametrize("last_evicted", [True, False])
@@ -1314,7 +1329,92 @@ def test_competing_source_reservation_cannot_start_job(monitor, eviction):
     )
     with pytest.raises(ApiException):
         reconcile()
-    monitor._api.node.update.assert_not_called()
+    monitor._api.node.update.assert_called_once()
+    assert monitor.node["data"]["job_context"] == "cluster-a"
     target = clusters["idle"][0]
     assert target.create_namespaced_job.call_args.args[1].spec.parallelism == 0
     target.patch_namespaced_job.assert_not_called()
+
+
+@pytest.mark.parametrize("template_name", ["kunit", "cvehound"])
+def test_successful_result_preserves_source_eviction(
+    monitor, eviction, template_name
+):
+    job, _, _, reconcile = eviction
+    monitor.node.update(parent="checkout", kind="job")
+    original = copy.deepcopy(monitor.node)
+    job.status.conditions[0].last_transition_time = datetime.datetime(
+        2026, 11, 29, 1, 2, 3, tzinfo=datetime.timezone.utc
+    )
+    reconcile()
+    # The generated Job still embeds the pre-submission snapshot.
+    templates = Path(__file__).resolve().parents[1] / "config/runtime"
+    template = Environment(loader=FileSystemLoader(templates)).get_template(
+        f"{template_name}.jinja2"
+    )
+    source = "".join(template.blocks["python_job"](template.new_context({})))
+    globals_ = {"BaseJob": object, "kernelci": kernelci}
+    exec(source, globals_)
+    runner = globals_["Job"]()
+    runner._node = original
+    runner._api = monitor._api
+    runner._api.node.get.side_effect = lambda node_id: (
+        copy.deepcopy(monitor.node)
+        if node_id == original["id"]
+        else {"path": ["checkout"]}
+    )
+    runner._submit(
+        {"node": {"result": "pass", "artifacts": {}}, "child_nodes": []}
+    )
+    root = runner._api._put.call_args.args[1]["node"]
+    assert root["result"] == "pass"
+    assert root["data"]["job_context"] == "idle"
+    (attempt,) = root["debug"]["k8s_evictions"]
+    assert (attempt["context"], attempt["job_id"]) == (
+        "cluster-a",
+        job.metadata.name,
+    )
+    assert attempt["failed_at"] == "2026-11-29T01:02:03+00:00"
+    assert "kubernetes_events" in attempt["artifacts"]
+
+
+def test_placement_outage_counts_eviction_once(monitor, eviction):
+    job, _, clusters, reconcile = eviction
+    for context in ("busy", "idle"):
+        clusters[context][1].list_namespaced_pod.side_effect = TimeoutError()
+    for _ in range(2):
+        with pytest.raises(RuntimeError, match="No reachable failover context"):
+            reconcile()
+    assert monitor.node["state"] == "running"
+    (attempt,) = monitor.node["debug"]["k8s_evictions"]
+    assert (attempt["context"], attempt["job_uid"]) == (
+        "cluster-a",
+        job.metadata.uid,
+    )
+
+
+def test_second_eviction_keeps_both_source_contexts(monitor, eviction):
+    original, pod, clusters, reconcile = eviction
+    reconcile()
+    replacement = clusters["idle"][0].create_namespaced_job.call_args.args[1]
+    replacement.metadata.uid = "second-job-uid"
+    replacement.spec.parallelism = 1
+    replacement.status = copy.deepcopy(original.status)
+    owner = pod.metadata.owner_references[0]
+    owner.uid, owner.name = replacement.metadata.uid, replacement.metadata.name
+    monitor._runtime_contexts["k8s-all"] = ["cluster-a", "idle"]
+    for now in (700, 1300):
+        with patch("src.k8s_monitor.time.monotonic", return_value=now):
+            monitor._check(
+                monitor.node,
+                {owner.name: replacement},
+                {owner.name: [pod]},
+                monitor.core,
+            )
+    first, second = monitor.node["debug"]["k8s_evictions"]
+    assert [first["context"], second["context"]] == ["cluster-a", "idle"]
+    assert (
+        first["artifacts"]["kubernetes_log"]
+        != second["artifacts"]["kubernetes_log"]
+    )
+    assert monitor.node["result"] == "incomplete"

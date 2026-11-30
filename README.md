@@ -17,7 +17,7 @@ reception and job submission continue independently.
 After two successful checks confirm a failed or missing Job, a Job without pods,
 or a completed Job without a pipeline result, the scheduler uploads
 `kubernetes_log`, `kubernetes_status`, and `kubernetes_events` artifacts and
-finishes the node as `done` / `incomplete`. These describe an execution or result
+finishes the node as `done` / `incomplete` unless an eviction qualifies for cross-cluster retry. These describe an execution or result
 delivery failure; the scheduler does not infer a kernel build failure or pass
 from a pod exit code.
 The node uses the API's `Infrastructure` error code; the specific `k8s_*`
@@ -27,6 +27,28 @@ Diagnosis normally takes 10–20 minutes after failure, within the current
 fallback for work that is still running or pending.
 Kubernetes submission and context capture share a lock across runtimes, so
 concurrent scheduler threads record the cluster used by their own Job.
+
+When a Job exhausts its retry budget and its final pod was evicted, the scheduler
+records the attempt in the Maestro node's `debug.k8s_evictions` array before
+trying another context. Each entry records the source context, Kubernetes Job
+name and UID, failure time, and diagnostic artifacts. The time comes from the
+Job's Failed condition when available and otherwise from the scheduler's
+observation. The running node's `data.job_context` and `data.job_id` identify
+the current assignment.
+
+To count production Maestro nodes that experienced an eviction in a given
+context, including nodes that later passed, use the count endpoint. Adding
+`result=pass` counts the recovered nodes whose final result was a pass.
+
+```sh
+curl -G https://api.kernelci.org/latest/count \
+  --data-urlencode 'owner=production' \
+  --data-urlencode "debug.k8s_evictions.context=$context"
+```
+
+A node evicted in two clusters contributes once to each cluster's count. To
+count individual Job attempts, use the same filter with the paginated
+`/latest/nodes` endpoint and count the matching history entries.
 
 Pending/running pods and Jobs still retrying a failed attempt are left alone.
 Cluster query errors reset confirmation instead of marking jobs missing. A

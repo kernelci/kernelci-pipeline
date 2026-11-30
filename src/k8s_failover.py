@@ -63,8 +63,9 @@ def alternatives(node, contexts):
     if not isinstance(contexts, (list, tuple)):
         return []
     visited = {node["data"]["job_context"]}
-    for attempt in (node.get("debug") or {}).get("k8s_failovers", []):
-        visited.add(attempt["context"])
+    debug = node.get("debug") or {}
+    for key in ("k8s_evictions", "k8s_failovers"):
+        visited.update(attempt["context"] for attempt in debug.get(key, []))
     return [context for context in contexts if context not in visited]
 
 

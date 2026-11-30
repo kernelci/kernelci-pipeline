@@ -17,7 +17,14 @@ from kernelci.storage.backend import StorageBackend
 from kubernetes import client, config
 
 import k8s_failover
-from k8s_evidence import EventIndex, Evidence, EvidenceStore, event_details
+from k8s_evidence import (
+    EventIndex,
+    Evidence,
+    EvidenceStore,
+    event_details,
+    timestamp,
+    utc_now,
+)
 
 API_TIMEOUT = k8s_failover.API_TIMEOUT
 LOG_LIMIT_BYTES = 4 * 1024 * 1024
@@ -349,9 +356,10 @@ class K8sMonitor:
         if outcome == (
             "k8s_job_failed",
             "BackoffLimitExceeded",
-        ) and self._failover(current, job, evidence, artifacts):
-            self._observations.pop(node["id"], None)
-            return
+        ) and self._record_eviction(current, job, evidence, artifacts):
+            if self._failover(current, job):
+                self._observations.pop(node["id"], None)
+                return
         current.setdefault("artifacts", {}).update(artifacts)
         # The API accepts a fixed error-code enum. Keep the Kubernetes-specific
         # outcome in the message and diagnostics, not in that enum field.
@@ -396,7 +404,39 @@ class K8sMonitor:
             _request_timeout=API_TIMEOUT,
         )
 
-    def _failover(self, node, job, evidence, artifacts):
+    def _record_eviction(self, node, job, evidence, artifacts):
+        """Persist the source attempt even if placement fails or the node later passes."""
+        debug = node.get("debug") or {}
+        history = debug.get("k8s_evictions", [])
+        context = node["data"]["job_context"]
+        if any(
+            a["context"] == context and a["job_uid"] == job.metadata.uid
+            for a in history
+        ):
+            return True
+        if not k8s_failover.last_pod_disrupted(evidence, job.status.failed):
+            return False
+        failed = next(
+            c
+            for c in job.status.conditions
+            if c.type == "Failed" and c.status == "True"
+        )
+        history.append(
+            {
+                "context": context,
+                "job_id": job.metadata.name,
+                "job_uid": job.metadata.uid,
+                "failed_at": timestamp(failed.last_transition_time)
+                or utc_now(),
+                "artifacts": artifacts,
+            }
+        )
+        debug["k8s_evictions"] = history
+        node["debug"] = debug
+        self._api.node.update(node, noevent=True)
+        return True
+
+    def _failover(self, node, job):
         data = node["data"]
         contexts = k8s_failover.alternatives(
             node, self._runtime_contexts[data["runtime"]]
@@ -408,10 +448,6 @@ class K8sMonitor:
             or job.spec.parallelism != 1
             or job.spec.completions != 1
         ):
-            return False
-        if not (job.metadata.annotations or {}).get(
-            k8s_failover.TARGET
-        ) and not k8s_failover.last_pod_disrupted(evidence, job.status.failed):
             return False
         remaining = k8s_failover.remaining_seconds(node, job)
         if remaining <= 0:
@@ -428,15 +464,6 @@ class K8sMonitor:
         current = self._current(node)
         if current is None:
             return True
-        current["debug"] = current.get("debug") or {}
-        history = current["debug"].setdefault("k8s_failovers", [])
-        history.append(
-            {
-                "context": data["job_context"],
-                "job_id": data["job_id"],
-                "artifacts": artifacts,
-            }
-        )
         current["data"].update(
             job_context=target, job_id=replacement.metadata.name
         )
@@ -543,7 +570,9 @@ class K8sMonitor:
             }
             artifacts = {}
             destination = f"{node['name']}-{node['id']}/kubernetes"
-            if (node.get("debug") or {}).get("k8s_failovers"):
+            if outcome == ("k8s_job_failed", "BackoffLimitExceeded") or (
+                node.get("debug") or {}
+            ).get("k8s_evictions"):
                 destination += f"/{node['data']['job_id']}"
             for key, (filename, content) in paths.items():
                 self._heartbeat(f"uploading {filename} for {node['id']}")
