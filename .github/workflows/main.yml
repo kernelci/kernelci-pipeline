@@ -52,8 +52,8 @@ jobs:
           PYTHONPATH: src
         run: python -m pytest tests/test_scheduler.py tests/test_k8s_monitor.py -v
 
-      - name: Test forecast reporting
-        run: python -m pytest tests/test_forecast_reporting.py -v
+      - name: Test forecast reporting and production tag selection
+        run: python -m pytest tests/test_forecast_reporting.py tests/test_production_deployment.py -v
 
   validate:
     runs-on: ubuntu-slim
