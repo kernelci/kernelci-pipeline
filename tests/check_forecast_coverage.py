@@ -246,6 +246,11 @@ def main():
         default="production",
         help="Only check checkouts with this owner",
     )
+    parser.add_argument(
+        "--deployment",
+        type=json.loads,
+        help="Production deployment metadata as JSON",
+    )
     parser.add_argument("--json-out", help="Write the report to this file")
     args = parser.parse_args()
 
@@ -266,6 +271,8 @@ def main():
     checkouts.sort(key=lambda n: n.get("created", ""))
 
     report = build_report(args.api_url, forecast, checkouts)
+    if args.deployment:
+        report["deployment"] = args.deployment
     report["window"] = {
         "since": since.isoformat(timespec="seconds"),
         "until": until.isoformat(timespec="seconds"),
