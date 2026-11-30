@@ -1213,7 +1213,7 @@ class Scheduler(Service):
 
     def _start_k8s_monitor(self):
         runtimes = {
-            name
+            name: runtime.config.context
             for name, runtime in self._runtimes.items()
             if runtime.config.lab_type == "kubernetes"
         }

@@ -118,7 +118,7 @@ def monitor(tmp_path):
         api,
         storage,
         log,
-        {"k8s-all"},
+        {"k8s-all": ["cluster-a", "cluster-b"]},
         MagicMock(),
         evidence_dir=tmp_path / "evidence",
     )
@@ -1085,10 +1085,11 @@ def test_scheduler_starts_worker_only_for_kubernetes():
         thread.assert_not_called()
         scheduler._runtimes["k8s-all"] = MagicMock()
         scheduler._runtimes["k8s-all"].config.lab_type = "kubernetes"
+        scheduler._runtimes["k8s-all"].config.context = ["a", "b"]
         scheduler._storage = MagicMock()
         Scheduler._start_k8s_monitor(scheduler)
         thread.assert_called_once()
-        assert thread.call_args.kwargs["args"] == ({"k8s-all"},)
+        assert thread.call_args.kwargs["args"] == ({"k8s-all": ["a", "b"]},)
         thread.return_value.start.assert_called_once()
     assert K8S_MONITOR_POLL_PERIOD == 600
 
@@ -1128,3 +1129,192 @@ def test_scheduler_worker_retries_initialization_and_stops_promptly():
     monitor.poll.assert_called_once()
     monitor.close.assert_called_once()
     scheduler.log.traceback.assert_called_once()
+
+
+@pytest.fixture
+def eviction(monitor):
+    node = monitor.node
+    node["data"]["job_id"] = "kci-node-1-original"
+    node["timeout"] = (
+        datetime.datetime.now(datetime.timezone.utc)
+        + datetime.timedelta(hours=1)
+    ).isoformat()
+    job = make_job("Failed")
+    job.metadata.name = node["data"]["job_id"]
+    job.metadata.resource_version = "4"
+    job.status.failed = 1
+    job.spec = client.V1JobSpec(
+        parallelism=1,
+        completions=1,
+        active_deadline_seconds=21600,
+        selector=client.V1LabelSelector(match_labels={"controller-uid": "old"}),
+        template=client.V1PodTemplateSpec(
+            metadata=client.V1ObjectMeta(
+                labels={"controller-uid": "old", "custom": "keep"}
+            ),
+            spec=make_pod().spec,
+        ),
+    )
+    pod = make_pod("Failed", "Evicted")
+    pod.metadata.owner_references[0].name = job.metadata.name
+    names = ["cluster-a", "busy", "idle"]
+    clusters = {name: (MagicMock(), MagicMock()) for name in names}
+    monitor._runtime_contexts["k8s-all"] = names
+    monitor._cluster = clusters.__getitem__
+    for name, (_, core) in clusters.items():
+        core.list_namespaced_pod.return_value = node_page(
+            [pod] if name == "busy" else []
+        )
+    target = clusters["idle"][0]
+
+    def create(namespace, body, **kwargs):
+        body.metadata.resource_version = "1"
+        return body
+
+    target.create_namespaced_job.side_effect = create
+    monitor._api.node.update.side_effect = lambda value: node.update(
+        copy.deepcopy(value)
+    )
+
+    def reconcile():
+        for now in (0, 600):
+            with patch("src.k8s_monitor.time.monotonic", return_value=now):
+                monitor._check(
+                    node,
+                    {job.metadata.name: job},
+                    {job.metadata.name: [pod]},
+                    monitor.core,
+                )
+
+    return job, pod, clusters, reconcile
+
+
+def test_eviction_moves_existing_node_to_idle_context(monitor, eviction):
+    job, _, clusters, reconcile = eviction
+    target = clusters["idle"][0]
+
+    def start(name, namespace, body, **kwargs):
+        assert body["spec"] == {"parallelism": 1}
+        assert monitor.node["data"]["job_id"] == name
+        assert monitor.node["data"]["job_context"] == "idle"
+
+    target.patch_namespaced_job.side_effect = start
+    reconcile()
+    body = target.create_namespaced_job.call_args.args[1]
+    assert body.metadata.name != job.metadata.name
+    assert body.spec.parallelism == 0
+    assert 0 < body.spec.active_deadline_seconds <= 3600
+    assert body.spec.template.spec == job.spec.template.spec
+    assert body.spec.selector is None
+    assert body.spec.template.metadata.labels == {"custom": "keep"}
+    assert job.spec.template.metadata.labels["controller-uid"] == "old"
+    assert monitor.node["id"] == "node-1"
+    assert monitor.node["state"] == "running" and monitor.node["result"] is None
+    assert (
+        monitor.node["debug"]["k8s_failovers"][0]["job_id"] == job.metadata.name
+    )
+    clusters["busy"][0].create_namespaced_job.assert_not_called()
+    clusters["cluster-a"][0].create_namespaced_job.assert_not_called()
+    target.patch_namespaced_job.assert_called_once()
+
+
+def test_reconcile_recovers_interrupted_handoff(monitor, eviction):
+    job, _, clusters, reconcile = eviction
+    source, target = clusters["cluster-a"][0], clusters["idle"][0]
+    monitor._api.node.update.side_effect = TimeoutError()
+    with pytest.raises(TimeoutError):
+        reconcile()
+    target.patch_namespaced_job.assert_not_called()
+    assert monitor.node["data"]["job_id"] == job.metadata.name
+    job.metadata.annotations = source.patch_namespaced_job.call_args.args[2][
+        "metadata"
+    ]["annotations"]
+    pending = target.create_namespaced_job.call_args.args[1]
+    target.create_namespaced_job.side_effect = ApiException(status=409)
+    target.read_namespaced_job.return_value = pending
+    monitor._api.node.update.side_effect = lambda value: monitor.node.update(
+        copy.deepcopy(value)
+    )
+    target.patch_namespaced_job.side_effect = TimeoutError()
+    with pytest.raises(TimeoutError):
+        reconcile()
+    assert monitor.node["data"]["job_id"] == pending.metadata.name
+    target.patch_namespaced_job.side_effect = None
+    monitor._observations.clear()
+    monitor._check(
+        monitor.node, {pending.metadata.name: pending}, {}, clusters["idle"][1]
+    )
+    assert target.patch_namespaced_job.call_count == 2
+    assert target.create_namespaced_job.call_count == 2
+    source.patch_namespaced_job.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "case", ["oom", "running", "single-context", "visited", "expired"]
+)
+def test_no_failover_without_eligible_eviction(monitor, eviction, case):
+    job, pod, clusters, reconcile = eviction
+    if case == "oom":
+        pod.status.reason = "OOMKilled"
+    elif case == "running":
+        pod.status.phase = "Running"
+    elif case == "single-context":
+        monitor._runtime_contexts["k8s-all"] = "cluster-a"
+    elif case == "visited":
+        monitor.node["debug"] = {
+            "k8s_failovers": [{"context": n} for n in ("busy", "idle")]
+        }
+    else:
+        monitor.node["timeout"] = "2000-01-01T00:00:00Z"
+    reconcile()
+    for batch, _ in clusters.values():
+        batch.create_namespaced_job.assert_not_called()
+    assert monitor.node["state"] == ("running" if case == "running" else "done")
+
+
+@pytest.mark.parametrize("last_evicted", [True, False])
+def test_eviction_evidence_follows_last_job_owned_attempt(
+    monitor, eviction, last_evicted
+):
+    job, _, clusters, _ = eviction
+    job.status.failed = 2
+    events = []
+    for index, name in enumerate(("old", "retry")):
+        created = make_event(
+            "Job",
+            job.metadata.uid,
+            job.metadata.name,
+            reason="SuccessfulCreate",
+            message=f"Created pod: {name}",
+            event_uid=f"created-{name}",
+        )
+        created.last_timestamp += datetime.timedelta(minutes=index)
+        events.append(event_details(created))
+    name = "retry" if last_evicted else "old"
+    events.append(
+        event_details(
+            make_event(
+                uid=name, name=name, reason="ScaleDown", event_uid="disruption"
+            )
+        )
+    )
+    for now in (0, 600):
+        with patch("src.k8s_monitor.time.monotonic", return_value=now):
+            monitor._check(
+                monitor.node, {job.metadata.name: job}, {}, monitor.core, events
+            )
+    assert clusters["idle"][0].create_namespaced_job.called == last_evicted
+    assert monitor.node["state"] == ("running" if last_evicted else "done")
+
+
+def test_competing_source_reservation_cannot_start_job(monitor, eviction):
+    _, _, clusters, reconcile = eviction
+    clusters["cluster-a"][0].patch_namespaced_job.side_effect = ApiException(
+        status=409
+    )
+    with pytest.raises(ApiException):
+        reconcile()
+    monitor._api.node.update.assert_not_called()
+    target = clusters["idle"][0]
+    assert target.create_namespaced_job.call_args.args[1].spec.parallelism == 0
+    target.patch_namespaced_job.assert_not_called()

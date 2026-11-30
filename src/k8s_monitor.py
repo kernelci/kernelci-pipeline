@@ -16,9 +16,10 @@ import requests
 from kernelci.storage.backend import StorageBackend
 from kubernetes import client, config
 
+import k8s_failover
 from k8s_evidence import EventIndex, Evidence, EvidenceStore, event_details
 
-API_TIMEOUT = (5, 20)
+API_TIMEOUT = k8s_failover.API_TIMEOUT
 LOG_LIMIT_BYTES = 4 * 1024 * 1024
 # Diagnostic uploads should fail and be retried by the next monitor poll,
 # rather than spend up to 26 minutes in the normal artifact upload retries.
@@ -138,7 +139,7 @@ class K8sMonitor:
         api,
         storage,
         log,
-        runtime_names,
+        runtime_contexts,
         heartbeat,
         evidence_dir="logs/k8s-evidence",
     ):
@@ -146,7 +147,7 @@ class K8sMonitor:
         self._storage = storage
         self.log = log
         self._owner = self._api.user.whoami()["username"]
-        self._runtime_names = set(runtime_names)
+        self._runtime_contexts = runtime_contexts
         self._heartbeat = heartbeat
         self._clients = {}
         self._observations = {}
@@ -174,7 +175,7 @@ class K8sMonitor:
             and node.get("state") == "running"
             and node.get("result") is None
             and data.get("platform") == "kubernetes"
-            and data.get("runtime") in self._runtime_names
+            and data.get("runtime") in self._runtime_contexts
             and bool(data.get("job_id"))
             and bool(data.get("job_context"))
         )
@@ -299,6 +300,9 @@ class K8sMonitor:
     def _check(self, node, jobs, pods, core, events=(), event_error=None):
         job_name = node["data"]["job_id"]
         job = jobs.get(job_name)
+        if job and self._staged(node, job):
+            self._start_replacement(node, job)
+            return
         candidates = pods.get(job_name, [])
         evidence = self._load_evidence(node, job.metadata.uid if job else None)
         attempts = self._owned_pods(evidence, candidates, job_name)
@@ -306,6 +310,11 @@ class K8sMonitor:
         # Keep the existing grace behavior while the Job is missing: a live
         # label-matched pod delays the verdict even if its owner is uncertain.
         outcome = job_outcome(job, attempts if job is not None else candidates)
+        if outcome == ("k8s_job_failed", "BackoffLimitExceeded") and any(
+            pod.status.phase not in ("Failed", "Succeeded") for pod in attempts
+        ):
+            # Some older controllers publish Failed before every pod has stopped.
+            outcome = None
         if outcome is None:
             self._observations.pop(node["id"], None)
             return
@@ -337,6 +346,12 @@ class K8sMonitor:
         if current is None:
             self._observations.pop(node["id"], None)
             return
+        if outcome == (
+            "k8s_job_failed",
+            "BackoffLimitExceeded",
+        ) and self._failover(current, job, evidence, artifacts):
+            self._observations.pop(node["id"], None)
+            return
         current.setdefault("artifacts", {}).update(artifacts)
         # The API accepts a fixed error-code enum. Keep the Kubernetes-specific
         # outcome in the message and diagnostics, not in that enum field.
@@ -350,6 +365,89 @@ class K8sMonitor:
         self.log.warning(
             f"{node['id']} {job_name}: {outcome[0]} ({outcome[1]})"
         )
+
+    @staticmethod
+    def _staged(node, job):
+        annotations = job.metadata.annotations or {}
+        conditions = job.status.conditions if job.status else []
+        return (
+            job.spec is not None
+            and job.spec.parallelism == 0
+            and annotations.get(k8s_failover.NODE) == node["id"]
+            and bool(annotations.get(k8s_failover.SOURCE))
+            and not any(
+                c.type in ("Complete", "Failed", "FailureTarget")
+                and c.status == "True"
+                for c in conditions or []
+            )
+        )
+
+    def _start_replacement(self, node, job):
+        if self._current(node) is None:
+            return
+        batch, _ = self._cluster(node["data"]["job_context"])
+        batch.patch_namespaced_job(
+            job.metadata.name,
+            self._namespace,
+            {
+                "metadata": {"resourceVersion": job.metadata.resource_version},
+                "spec": {"parallelism": 1},
+            },
+            _request_timeout=API_TIMEOUT,
+        )
+
+    def _failover(self, node, job, evidence, artifacts):
+        data = node["data"]
+        contexts = k8s_failover.alternatives(
+            node, self._runtime_contexts[data["runtime"]]
+        )
+        if (
+            not contexts
+            or not job.metadata.name.startswith(f"kci-{node['id']}-")
+            or not job.spec
+            or job.spec.parallelism != 1
+            or job.spec.completions != 1
+        ):
+            return False
+        if not (job.metadata.annotations or {}).get(
+            k8s_failover.TARGET
+        ) and not k8s_failover.last_pod_disrupted(evidence, job.status.failed):
+            return False
+        remaining = k8s_failover.remaining_seconds(node, job)
+        if remaining <= 0:
+            return False
+        target, replacement = k8s_failover.prepare(
+            node,
+            job,
+            contexts,
+            self._cluster,
+            self._namespace,
+            self.log,
+            remaining,
+        )
+        current = self._current(node)
+        if current is None:
+            return True
+        current["debug"] = current.get("debug") or {}
+        history = current["debug"].setdefault("k8s_failovers", [])
+        history.append(
+            {
+                "context": data["job_context"],
+                "job_id": data["job_id"],
+                "artifacts": artifacts,
+            }
+        )
+        current["data"].update(
+            job_context=target, job_id=replacement.metadata.name
+        )
+        self._api.node.update(current)
+        self.log.info(
+            f"{node['id']}: rescheduled {job.metadata.name} from {data['job_context']} "
+            f"to {target} as {replacement.metadata.name}"
+        )
+        if self._staged(current, replacement):
+            self._start_replacement(current, replacement)
+        return True
 
     @staticmethod
     def _owned_pods(evidence, pods, job_name):
@@ -445,6 +543,8 @@ class K8sMonitor:
             }
             artifacts = {}
             destination = f"{node['name']}-{node['id']}/kubernetes"
+            if (node.get("debug") or {}).get("k8s_failovers"):
+                destination += f"/{node['data']['job_id']}"
             for key, (filename, content) in paths.items():
                 self._heartbeat(f"uploading {filename} for {node['id']}")
                 path = pathlib.Path(directory, filename)
