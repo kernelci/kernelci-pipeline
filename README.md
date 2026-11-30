@@ -46,8 +46,43 @@ curl -G https://api.kernelci.org/latest/count \
   --data-urlencode "debug.k8s_evictions.context=$context"
 ```
 
-A node evicted in two clusters contributes once to each cluster's count. To
-count individual Job attempts, use the same filter with the paginated
+A single Maestro node can finish with `result=pass` in `cluster-c` after Jobs in
+`cluster-a` and `cluster-b` both exhausted their retry budgets due to eviction.
+This example shows selected node fields with shortened IDs.
+
+```json
+{
+  "id": "node-123",
+  "state": "done",
+  "result": "pass",
+  "data": {
+    "job_context": "cluster-c",
+    "job_id": "job-c"
+  },
+  "debug": {
+    "k8s_evictions": [
+      {
+        "context": "cluster-a",
+        "job_id": "job-a",
+        "job_uid": "uid-a",
+        "failed_at": "2026-11-29T01:02:03+00:00"
+      },
+      {
+        "context": "cluster-b",
+        "job_id": "job-b",
+        "job_uid": "uid-b",
+        "failed_at": "2026-11-29T02:15:00+00:00"
+      }
+    ]
+  }
+}
+```
+
+Each entry also has an `artifacts` map linking to that Job’s diagnostics. This
+node counts once for each source cluster. Two pod evictions within a single
+Job produce one history entry when that Job exhausts its retry budget.
+
+To count individual Job attempts, use the same filter with the paginated
 `/latest/nodes` endpoint and count the matching history entries.
 
 Pending/running pods and Jobs still retrying a failed attempt are left alone.
