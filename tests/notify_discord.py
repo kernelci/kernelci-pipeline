@@ -84,6 +84,8 @@ def forecast_node_label(tree_branch, item):
 def forecast_lines(report, top):
     if report is None:
         return ["❌ **forecast**: no report (forecast step crashed?)"], False
+    if report.get("status") == "inconclusive":
+        return [f"⚠️ **forecast**: inconclusive. {report['reason']}"], None
     summary = report["summary"]
     lines = [
         f"{flag(summary['ok'])} **forecast**: "
@@ -193,7 +195,8 @@ def main():
     report = load_report(os.path.join(args.reports_dir, "forecast.json"))
     flines, ok = forecast_lines(report, args.top)
     lines.extend(flines)
-    all_ok = all_ok and ok
+    inconclusive = ok is None
+    all_ok = all_ok and ok is not False
     report = load_report(os.path.join(args.reports_dir, "integrity.json"))
     ilines, ok = integrity_lines(report, args.top)
     lines.extend(ilines)
@@ -207,6 +210,8 @@ def main():
         "description": description,
         "color": COLOR_OK if all_ok else COLOR_FAIL,
     }
+    if all_ok and inconclusive:
+        embed.update(title="⚠️ KernelCI dashboard validation", color=0xF1C40F)
     if args.run_url:
         embed["url"] = args.run_url
     print(f"{embed['title']}\n{description}")

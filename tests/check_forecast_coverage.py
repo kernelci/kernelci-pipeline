@@ -24,10 +24,13 @@ import argparse
 import datetime
 import json
 import sys
+from pathlib import Path
 
 import kernelci.cli.config as kci_forecast
 import kernelci.config
 import requests
+
+from production_deployment import forecast_window
 
 PAGE_LIMIT = 500
 
@@ -252,11 +255,24 @@ def main():
         help="Production deployment metadata as JSON",
     )
     parser.add_argument("--json-out", help="Write the report to this file")
+    parser.add_argument(
+        "--forecast-plan",
+        type=Path,
+        help="Use the window and deployment from the production resolver",
+    )
     args = parser.parse_args()
 
-    now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
-    since = now - datetime.timedelta(days=args.days, hours=args.grace_hours)
-    until = now - datetime.timedelta(hours=args.grace_hours)
+    if args.forecast_plan:
+        plan = json.loads(args.forecast_plan.read_text())
+        window = plan["window"]
+        deployment = plan["deployment"]
+    else:
+        window = forecast_window(
+            datetime.datetime.now(datetime.timezone.utc),
+            args.days,
+            args.grace_hours,
+        )
+        deployment = args.deployment
 
     forecast = Forecast(args.config_dir)
     checkouts = fetch_nodes(
@@ -264,19 +280,16 @@ def main():
         {
             "kind": "checkout",
             "owner": args.owner,
-            "created__gt": since.isoformat(timespec="seconds"),
-            "created__lt": until.isoformat(timespec="seconds"),
+            "created__gt": window["since"],
+            "created__lt": window["until"],
         },
     )
     checkouts.sort(key=lambda n: n.get("created", ""))
 
     report = build_report(args.api_url, forecast, checkouts)
-    if args.deployment:
-        report["deployment"] = args.deployment
-    report["window"] = {
-        "since": since.isoformat(timespec="seconds"),
-        "until": until.isoformat(timespec="seconds"),
-    }
+    if deployment:
+        report["deployment"] = deployment
+    report["window"] = window
     print_report(report)
 
     if args.json_out:
