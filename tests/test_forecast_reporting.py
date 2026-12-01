@@ -1,5 +1,7 @@
 """Forecast notifications identify execution locations without changing status."""
 
+import json
+import sys
 from unittest.mock import Mock
 
 import pytest
@@ -140,3 +142,42 @@ def test_report_accepts_nodes_without_location(monkeypatch):
         "unused", {"id": "checkout"}, {node["name"]}
     )
     assert report["failed"] == [{"name": node["name"], "id": "build"}]
+
+
+def test_forecast_query_uses_resolved_window(monkeypatch, tmp_path):
+    window = {"since": "2026-11-24T03:00:00", "until": "2026-11-25T03:00:00"}
+    deployment = {"applied_at": "2026-11-23T03:00:00Z"}
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"deployment": deployment, "window": window}))
+    report = tmp_path / "forecast.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["forecast", "--forecast-plan", str(plan), "--json-out", str(report)],
+    )
+    monkeypatch.setattr(coverage, "Forecast", Mock())
+    fetch = Mock(return_value=[])
+    monkeypatch.setattr(coverage, "fetch_nodes", fetch)
+    assert coverage.main() == 0
+    query = fetch.call_args.args[1]
+    assert (query["created__gt"], query["created__lt"]) == (
+        window["since"],
+        window["until"],
+    )
+    result = json.loads(report.read_text())
+    assert result["deployment"] == deployment
+    assert result["window"] == window
+
+
+def test_inconclusive_notification():
+    lines, ok = forecast_lines(
+        {
+            "status": "inconclusive",
+            "reason": "Production apply within forecast window",
+        },
+        5,
+    )
+    assert ok is None
+    assert lines == [
+        "⚠️ **forecast**: inconclusive. Production apply within forecast window"
+    ]

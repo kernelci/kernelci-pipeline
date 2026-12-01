@@ -116,7 +116,9 @@ jobs:
           retention-days: 7
 
   forecast:
-    needs: deployment
+    permissions:
+      actions: read
+      contents: read
     # Cross-check recent checkouts against `kci config forecast`: every build
     # the config forecasts for a tree/branch must exist and have completed.
     runs-on: ubuntu-slim
@@ -124,11 +126,29 @@ jobs:
       - name: Check out source code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Resolve deployment for the forecast window
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KCI_VALIDATE_DAYS: ${{ github.event.inputs.days || '1' }}
+        run: |
+          as_of=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .created_at)
+          plan="$RUNNER_TEMP/forecast-plan.json"
+          python3 tests/production_deployment.py --forecast-as-of "$as_of" --days "$KCI_VALIDATE_DAYS" > "$plan"
+          jq -r '"pipeline=\(.deployment.pipeline.sha // "")", "core=\(.deployment.core.sha // "")"' "$plan" >> "$GITHUB_OUTPUT"
+          jq -r '"Forecast window \(.window.since) to \(.window.until) UTC",
+            (.reason // "[Production deployment](\(.deployment.url)), applied at \(.deployment.applied_at)")' "$plan" >> "$GITHUB_STEP_SUMMARY"
+          if jq -e '.status == "inconclusive"' "$plan" > /dev/null; then
+            echo "::warning::Forecast inconclusive. $(jq -r .reason "$plan")"
+            cp "$plan" "$RUNNER_TEMP/forecast.json"
+          fi
+
       - name: Check out production pipeline config
+        if: steps.plan.outputs.pipeline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kernelci/kernelci-pipeline
-          ref: ${{ fromJSON(needs.deployment.outputs.revisions).pipeline.sha }}
+          ref: ${{ steps.plan.outputs.pipeline }}
           path: production-pipeline
           sparse-checkout: config
 
@@ -139,20 +159,18 @@ jobs:
           cache: 'pip'
 
       - name: Install deployed kernelci-core
+        if: steps.plan.outputs.core
         env:
-          CORE_SHA: ${{ fromJSON(needs.deployment.outputs.revisions).core.sha }}
+          CORE_SHA: ${{ steps.plan.outputs.core }}
         run: |
           python -m pip install --upgrade pip
           python -m pip install "kernelci @ git+https://github.com/kernelci/kernelci-core.git@${CORE_SHA}"
 
       - name: Check builds against forecast
-        env:
-          DEPLOYMENT: ${{ needs.deployment.outputs.revisions }}
-          KCI_VALIDATE_DAYS: ${{ github.event.inputs.days || '1' }}
+        if: steps.plan.outputs.pipeline
         run: |
           python tests/check_forecast_coverage.py \
-            --config-dir production-pipeline/config --deployment "$DEPLOYMENT" \
-            --days "${KCI_VALIDATE_DAYS}" \
+            --config-dir production-pipeline/config --forecast-plan "$RUNNER_TEMP/forecast-plan.json" \
             --json-out "${RUNNER_TEMP}/forecast.json"
 
       - name: Check for changes to done nodes
@@ -162,6 +180,7 @@ jobs:
         env:
           KCI_VALIDATE_DAYS: ${{ github.event.inputs.days || '1' }}
         run: |
+          python -m pip install requests
           python tests/check_node_integrity.py \
             --days "${KCI_VALIDATE_DAYS}" \
             --json-out "${RUNNER_TEMP}/integrity.json"
