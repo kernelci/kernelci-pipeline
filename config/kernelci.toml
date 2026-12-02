@@ -74,3 +74,5 @@ storage_cred = "/home/kernelci/data/ssh/id_rsa_tarball"
 # in case callback_token is not set, runtime_token is expected to be used
 #runtime_token = "REPLACE-LAVA-TOKEN-GENERATED-BY-LAB-LAVA-COLLABORA"
 #callback_token = "REPLACE-LAVA-TOKEN-GENERATED-BY-LAB-LAVA-COLLABORA"
+# Optional folder prefix for callback logs and JSON/YAML artifacts
+#storage_upload_prefix = "qualcomm"
