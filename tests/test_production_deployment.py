@@ -36,7 +36,7 @@ def test_missing_or_ambiguous_tag(times):
         resolver.production_tag(JOBS, "core", refs)
 
 
-AS_OF = datetime.fromisoformat("2026-11-25T09:00:00+00:00")
+AS_OF = datetime.fromisoformat("2026-11-25T10:00:00+00:00")
 
 
 def deploy(run_id, created, applied):
