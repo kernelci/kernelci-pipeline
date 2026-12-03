@@ -30,7 +30,7 @@ import kernelci.cli.config as kci_forecast
 import kernelci.config
 import requests
 
-from production_deployment import forecast_window
+from production_deployment import DEFAULT_FORECAST_GRACE_HOURS, forecast_window
 
 PAGE_LIMIT = 500
 
@@ -241,8 +241,8 @@ def main():
     parser.add_argument(
         "--grace-hours",
         type=float,
-        default=6,
-        help="Skip checkouts younger than this, their builds may still run",
+        default=DEFAULT_FORECAST_GRACE_HOURS,
+        help="Minimum checkout age in hours (default: %(default)s)",
     )
     parser.add_argument(
         "--owner",

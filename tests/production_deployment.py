@@ -8,6 +8,8 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 CORE = "kernelci/kernelci-core"
+# The six-hour build timeout starts after the checkout has produced a build node.
+DEFAULT_FORECAST_GRACE_HOURS = 7
 
 
 def gh_json(*args):
@@ -76,7 +78,7 @@ def revisions(run, jobs):
     return deployment
 
 
-def forecast_window(as_of, days, grace_hours=6):
+def forecast_window(as_of, days, grace_hours=DEFAULT_FORECAST_GRACE_HOURS):
     """Maestro's checkout filters use UTC timestamps without an offset."""
     if as_of.utcoffset() is None or days <= 0 or grace_hours < 0:
         raise ValueError(
