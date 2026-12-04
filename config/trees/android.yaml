@@ -82,3 +82,7 @@ build_configs:
   android17-6.18:
     <<: *android
     branch: 'android17-6.18'
+
+  android18-7.3:
+    <<: *android
+    branch: 'android18-7.3'
