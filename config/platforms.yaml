@@ -591,6 +591,13 @@ platforms:
   qemu-riscv64:
     <<: *qemu-device
     arch: riscv
+    context:
+      arch: riscv64
+      cpu: rv64
+      machine: virt
+      guestfs_interface: virtio
+      memory: 4G
+      no_kvm: true
 
   fvp: &fvp-device
     base_name: fvp
