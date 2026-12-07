@@ -1,14 +1,6 @@
 build_configs:
-  stable-rc_5.10: &stable-rc
+  stable-rc_6.1: &stable-rc
     tree: stable-rc
-    branch: 'linux-5.10.y'
-
-  stable-rc_5.15:
-    <<: *stable-rc
-    branch: 'linux-5.15.y'
-
-  stable-rc_6.1:
-    <<: *stable-rc
     branch: 'linux-6.1.y'
 
   stable-rc_6.6:
