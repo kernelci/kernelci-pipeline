@@ -620,6 +620,11 @@ fragments:
       - 'CONFIG_IP_PNP_BOOTP=y'
       - 'CONFIG_EFI_GENERIC_STUB_INITRD_CMDLINE_LOADER=y'
 
+  no-kvm:
+    path: "kernel/configs/no-kvm.config"
+    configs:
+      - '# CONFIG_KVM is not set'
+
   perf:
     path: "kernel/configs/perf.config"
     configs:
