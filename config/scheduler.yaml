@@ -1208,7 +1208,13 @@ scheduler:
   - job: kbuild-gcc-14-arm64-preempt_rt
     <<: *build-k8s-all
 
+  - job: kbuild-gcc-14-arm64-preempt_rt_nokvm
+    <<: *build-k8s-all
+
   - job: kbuild-gcc-14-arm64-preempt_rt_chromebook
+    <<: *build-k8s-all
+
+  - job: kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm
     <<: *build-k8s-all
 
   - job: kbuild-gcc-14-i386
@@ -2837,6 +2843,13 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-cyclicdeadline
+    event: &kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+      <<: *node-event-kbuild
+      name: kbuild-gcc-14-arm64-preempt_rt_nokvm
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-cyclicdeadline
     event: &kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
       <<: *node-event-kbuild
       name: kbuild-gcc-14-arm64-preempt_rt_chromebook
@@ -2847,6 +2860,13 @@ scheduler:
       - mt8196-rauru-navi-sku0
       - sc7180-trogdor-kingoftown
       - sc7180-trogdor-wormdingler-rev1-boe
+
+  - job: rt-tests-cyclicdeadline
+    event: &kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
+      <<: *node-event-kbuild
+      name: kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-cyclicdeadline
     event: &kbuild-gcc-14-x86-preempt_rt-node-event
@@ -2881,7 +2901,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-cyclictest
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-cyclictest
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-cyclictest
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -2906,7 +2936,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-pi-stress
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-pi-stress
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-pi-stress
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -2931,7 +2971,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-pmqtest
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-pmqtest
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-pmqtest
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -2956,7 +3006,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-ptsematest
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-ptsematest
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-ptsematest
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -2981,7 +3041,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-rt-migrate-test
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-rt-migrate-test
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-rt-migrate-test
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -3006,7 +3076,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-rtla-osnoise
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-rtla-osnoise
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-rtla-osnoise
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -3031,7 +3111,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-rtla-timerlat
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-rtla-timerlat
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-rtla-timerlat
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -3056,7 +3146,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-signaltest
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-signaltest
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-signaltest
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -3081,7 +3181,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-sigwaittest
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-sigwaittest
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-sigwaittest
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 
@@ -3106,7 +3216,17 @@ scheduler:
     platforms: *collabora-arm64-nfs-platforms
 
   - job: rt-tests-svsematest
+    event: *kbuild-gcc-14-arm64-preempt_rt_nokvm-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-nfs-platforms
+
+  - job: rt-tests-svsematest
     event: *kbuild-gcc-14-arm64-preempt_rt_chromebook-node-event
+    runtime: *lava-collabora-runtime
+    platforms: *collabora-arm64-chromebook-platforms
+
+  - job: rt-tests-svsematest
+    event: *kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-arm64-chromebook-platforms
 

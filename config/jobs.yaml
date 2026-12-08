@@ -1248,9 +1248,28 @@ jobs:
     rules:
       tree:
       - 'stable-rt'
+      - '!stable-rt:v5.10-rt'
+      - '!stable-rt:v5.10-rt-next'
+      - '!stable-rt:v5.15-rt'
+      - '!stable-rt:v5.15-rt-next'
       - 'mainline'
       - 'next'
       - 'sashal-next'
+
+  kbuild-gcc-14-arm64-preempt_rt_nokvm:
+    <<: *kbuild-gcc-14-arm64-job
+    params:
+      <<: *kbuild-gcc-14-arm64-params
+      fragments:
+       - 'preempt_rt'
+       - 'no-kvm'
+      defconfig: defconfig
+    rules:
+      tree:
+      - 'stable-rt:v5.10-rt'
+      - 'stable-rt:v5.10-rt-next'
+      - 'stable-rt:v5.15-rt'
+      - 'stable-rt:v5.15-rt-next'
 
   kbuild-gcc-14-arm64-preempt_rt_chromebook:
     <<: *kbuild-gcc-14-arm64-job
@@ -1263,9 +1282,29 @@ jobs:
     rules:
       tree:
       - 'stable-rt'
+      - '!stable-rt:v5.10-rt'
+      - '!stable-rt:v5.10-rt-next'
+      - '!stable-rt:v5.15-rt'
+      - '!stable-rt:v5.15-rt-next'
       - 'mainline'
       - 'next'
       - 'sashal-next'
+
+  kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm:
+    <<: *kbuild-gcc-14-arm64-job
+    params:
+      <<: *kbuild-gcc-14-arm64-params
+      fragments:
+       - 'arm64-chromebook'
+       - 'preempt_rt'
+       - 'no-kvm'
+      defconfig: defconfig
+    rules:
+      tree:
+      - 'stable-rt:v5.10-rt'
+      - 'stable-rt:v5.10-rt-next'
+      - 'stable-rt:v5.15-rt'
+      - 'stable-rt:v5.15-rt-next'
 
   kbuild-gcc-14-i386: &kbuild-gcc-14-i386-job
     <<: *kbuild-job
