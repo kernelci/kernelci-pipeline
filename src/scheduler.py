@@ -119,6 +119,14 @@ def run_watchdog(scheduler_instance, logger):
                 os._exit(1)
 
 
+def _is_kselftest_job(job):
+    params = getattr(job, "params", None) or {}
+    return any(
+        str(v).startswith("kselftest")
+        for v in (params.get("test_method", ""), getattr(job, "template", ""))
+    )
+
+
 class Scheduler(Service):
     """Service to schedule jobs that match received events"""
 
@@ -217,6 +225,7 @@ class Scheduler(Service):
 
         # Initialize scheduler with configs and runtimes
         self._sched = kernelci.scheduler.Scheduler(configs, self._runtimes)
+        self._configs = configs
 
         # Use KContext to get default storage config
         storage_config_name = self._kcontext.get_default_storage_config()
@@ -781,6 +790,30 @@ class Scheduler(Service):
         finally:
             self._k8s_submit_lock.release()
 
+    def _needs_kselftest(self, build_name, jobfilter, node_path=None):
+        jobs, entries = (
+            self._configs.get("jobs"),
+            self._configs.get("scheduler"),
+        )
+        if not (jobfilter and jobs and entries):
+            return True
+        targets = {e.rstrip("+") for e in jobfilter}
+        plus = {e.rstrip("+") for e in jobfilter if e.endswith("+")}
+        if plus.intersection(node_path or (build_name,)) or any(
+            t == f"{build_name}-kselftest" or t.startswith("build.kselftest.")
+            for t in targets
+        ):
+            return True
+        return any(
+            e.job in targets
+            and (getattr(e, "event", None) or {}).get("kind")
+            in (None, "kbuild")
+            and (getattr(e, "event", None) or {}).get("name")
+            in (None, build_name)
+            and _is_kselftest_job(jobs.get(e.job))
+            for e in entries
+        )
+
     def _run_job(
         self, job_config, runtime, platform, input_node, retry_counter
     ):
@@ -899,6 +932,20 @@ class Scheduler(Service):
                 params["fragments"]
             )
             params["fragment_configs"] = fragment_configs
+        if (
+            job_config.kind == "kbuild"
+            and params.get("kselftest") != "disable"
+            and not self._needs_kselftest(
+                job_config.name,
+                job_node.get("jobfilter") or input_node.get("jobfilter"),
+                job_node.get("path"),
+            )
+        ):
+            self.log.info(
+                f"{node['id']} {job_config.name}: "
+                "disabling kselftest (not required by jobfilter)"
+            )
+            params["kselftest"] = "disable"
         # we experience sometimes that the job is not created properly
         # due exception in the runtime.generate method
         try:

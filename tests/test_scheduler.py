@@ -1031,5 +1031,126 @@ class TestSchedulerRuntimeLiveness(unittest.TestCase):
         )
 
 
+def _ks_job(tm=None, tpl=""):
+    return types.SimpleNamespace(
+        params={"test_method": tm} if tm else {}, template=tpl
+    )
+
+
+def _ks_entry(job, kind="kbuild", name="kbuild-arm64"):
+    return types.SimpleNamespace(job=job, event={"kind": kind, "name": name})
+
+
+class TestKselftestJobfilter(unittest.TestCase):
+    """Disable kselftest builds when jobfilter does not need them."""
+
+    BUILD = "kbuild-arm64"
+    OTHER = "kbuild-x86-kselftest"
+    PATH = ["checkout", "kbuild-arm64"]
+    CONFIGS = {
+        "jobs": {
+            "baseline": _ks_job("baseline", "baseline.jinja2"),
+            "ks-dt": _ks_job("kselftest", "lava.jinja2"),
+            "ks-tmpl": _ks_job(tpl="kselftest.jinja2"),
+            "ks-kind": _ks_job("kselftest"),
+        },
+        "scheduler": [
+            _ks_entry("missing"),
+            _ks_entry("baseline"),
+            _ks_entry("ks-dt"),
+            _ks_entry("ks-kind", kind="job"),
+            _ks_entry("ks-tmpl", name="kbuild-x86-kselftest"),
+        ],
+    }
+
+    def test_needs_kselftest(self):
+        b, x, p = self.BUILD, self.OTHER, self.PATH
+        cases = [
+            (b, None, None, True),
+            (b, [], None, True),
+            (b, [b], None, False),
+            (b, [b, "baseline"], None, False),
+            (b, [b, "missing"], None, False),
+            (b, [b, "ks-kind"], None, False),
+            (b, [b, "ks-tmpl"], None, False),
+            (b, [b, "ks-dt"], None, True),
+            (b, [b, "ks-dt+"], None, True),
+            (x, [x, "ks-tmpl"], None, True),
+            (b, [b + "+"], p, True),
+            (b, ["checkout+"], p, True),
+            (b, [b, b + "-kselftest"], None, True),
+            (b, [b, "build.kselftest.net"], None, True),
+        ]
+        sched = types.SimpleNamespace(_configs=self.CONFIGS)
+        for *args, expected in cases:
+            with self.subTest(args=args):
+                self.assertIs(
+                    Scheduler._needs_kselftest(sched, *args), expected
+                )
+        sched._configs = {}
+        self.assertTrue(Scheduler._needs_kselftest(sched, b, [b, "baseline"]))
+
+    def test_run_job_kselftest(self):
+        cases = [
+            ("kbuild", {}, ["node"], False, "disable", True),
+            ("kbuild", {}, None, True, None, True),
+            ("kbuild", {"kselftest": "disable"}, None, True, "disable", False),
+            ("job", {}, None, False, None, False),
+        ]
+        for kind, init, node_jf, needs, expected, checked in cases:
+            with self.subTest(kind=kind, init=init, node_jf=node_jf):
+                sched = MagicMock(
+                    spec=Scheduler,
+                    _imgprefix="",
+                    _raw_yaml={},
+                    _storage_config=None,
+                    _api=MagicMock(),
+                    _api_helper=MagicMock(),
+                    _telemetry=MagicMock(),
+                )
+                sched._api.node.get.return_value = {"artifacts": {}}
+                sched._telemetry_fields.return_value = {}
+                sched._api_helper.create_job_node.return_value = {
+                    "id": "node-1",
+                    "parent": "parent-1",
+                    "path": self.PATH,
+                    "jobfilter": node_jf,
+                    "data": {
+                        "kernel_revision": {
+                            "version": {"version": 6, "patchlevel": 12}
+                        }
+                    },
+                }
+                sched._needs_kselftest.return_value = needs
+                runtime = MagicMock()
+                runtime.config.name = "k8s-all"
+                runtime.get_params.return_value = dict(init, arch="arm64")
+                runtime.generate.side_effect = RuntimeError("stop")
+                platform = MagicMock()
+                platform.name = "kubernetes"
+                platform.format_params.side_effect = lambda prm, _: prm
+                job = types.SimpleNamespace(
+                    name=self.BUILD, kind=kind, image=None, params={}
+                )
+                Scheduler._run_job(
+                    sched,
+                    job,
+                    runtime,
+                    platform,
+                    {"id": "parent-1", "jobfilter": ["in"]},
+                    0,
+                )
+                self.assertEqual(
+                    runtime.generate.call_args.args[1].get("kselftest"),
+                    expected,
+                )
+                self.assertEqual(sched._needs_kselftest.called, checked)
+                if checked:
+                    sched._needs_kselftest.assert_called_once_with(
+                        self.BUILD, node_jf or ["in"], self.PATH
+                    )
+                self.assertEqual(job.params, {})
+
+
 if __name__ == "__main__":
     unittest.main()
