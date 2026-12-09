@@ -1244,6 +1244,7 @@ jobs:
       <<: *kbuild-gcc-14-arm64-params
       fragments:
        - 'preempt_rt'
+       - 'no-kvm'
       defconfig: defconfig
     rules:
       tree:
@@ -1259,6 +1260,7 @@ jobs:
       fragments:
        - 'arm64-chromebook'
        - 'preempt_rt'
+       - 'no-kvm'
       defconfig: defconfig
     rules:
       tree:
