@@ -1975,21 +1975,6 @@ scheduler:
     platforms:
       - meson-gxl-s905x-libretech-cc
 
-#  - job: kselftest-net
-#    event: *kbuild-gcc-14-x86-node-event
-#    runtime: *lava-collabora-runtime
-#    platforms:
-#      - acer-cb317-1h-c3z6-dedede
-#      - aaeon-UPN-EHLX4RE-A10-0864
-
-#  - job: kselftest-net
-#    event: *kbuild-gcc-14-arm64-node-event
-#    runtime: *lava-collabora-runtime
-#    platforms:
-#      - meson-g12b-a311d-khadas-vim3
-#      - rk3399-rock-pi-4b
-#      - sun50i-h6-pine-h64
-
   - job: kselftest-ptrace
     event:
       <<: *node-event-kbuild
