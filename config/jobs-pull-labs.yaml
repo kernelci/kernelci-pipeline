@@ -291,6 +291,26 @@ jobs:
       collection: mm
     kcidb_test_suite: kselftest.mm
 
+  # These need to run in something like qemu that uses a local disk
+  # since they change the network configuration which disrupts NFS.
+  kselftest-net-pull-labs:
+    template: kselftest-pull-labs.jinja2
+    kind: job
+    priority: low
+    params:
+      <<: *kselftest-params-pull-labs
+      collection: net
+      job_timeout: 180
+    rules:
+      tree:
+        - mainline
+        - next
+        - stable-rc
+        - stable
+        - net-next
+        - netdev-testing
+    kcidb_test_suite: kselftest.net
+
   kselftest-x86-pull-labs:
     template: kselftest-pull-labs.jinja2
     kind: job
