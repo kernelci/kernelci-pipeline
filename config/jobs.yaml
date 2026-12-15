@@ -1008,6 +1008,7 @@ jobs:
         - 'netdev'
         - 'nfs-root-boot'
         - 'kselftest'
+        - 'kselftest-net'
 
   kbuild-gcc-15-arm64-nfsboot-ltp:
     <<: *kbuild-gcc-15-arm64-nfsboot-job
