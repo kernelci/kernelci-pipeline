@@ -91,7 +91,6 @@ scheduler:
       - at91-sama5d4_xplained
       - beagle-xm
       - beaglebone-black
-      - da850-lcdk
       - jetson-tk1
       - mt7629-rfb
       - sun7i-a20-cubieboard2
@@ -175,6 +174,12 @@ scheduler:
     runtime: *lava-pengutronix-runtime
     platforms:
       - imx27-phytec-phycard-s-rdk
+
+  - job: baseline-arm-v5-baylibre
+    event: *kbuild-gcc-14-armv5-node-event
+    runtime: *lava-baylibre-runtime
+    platforms:
+      - da850-lcdk
 
   - job: baseline-arm64
     event: &kbuild-gcc-14-arm64-node-event
