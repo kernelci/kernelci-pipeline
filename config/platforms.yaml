@@ -257,7 +257,7 @@ platforms:
   jetson-tk1: &jetson-tk1
     <<: *arm-device
     mach: nvidia
-    dtb: dtbs/nvidia/tegra124-jetson-tk1.dtb
+    dtb: dtbs/tegra124-jetson-tk1.dtb
     compatible: ['nvidia,jetson-tk1', 'nvidia,tegra124']
 
   jetson-tk1-barebox:
