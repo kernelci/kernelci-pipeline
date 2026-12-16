@@ -366,7 +366,7 @@ platforms:
   meson-g12b-odroid-n2:
     <<: *arm64-device
     mach: amlogic
-    dtb: dtbs/meson-g12b-odroid-n2.dtb
+    dtb: dtbs/amlogic/meson-g12b-odroid-n2.dtb
     compatible: ['hardkernel,odroid-n2', 'amlogic,s922x', 'amlogic,g12b']
 
   meson-gxl-s905d-p230:
