@@ -898,6 +898,7 @@ jobs:
     rules:
       tree:
       - 'kernelci'
+      - 'mainline'
       - 'stable-rc'
       - 'stable'
       - 'sashal-next'
