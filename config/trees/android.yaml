@@ -67,10 +67,22 @@ build_configs:
     <<: *android
     branch: 'android16-6.12'
 
+  android16-6.12-lts:
+    <<: *android
+    branch: 'android16-6.12-lts'
+
   android17-6.18:
     <<: *android
     branch: 'android17-6.18'
 
+  android17-6.18-lts:
+    <<: *android
+    branch: 'android17-6.18-lts'
+
   android18-7.3:
     <<: *android
     branch: 'android18-7.3'
+
+  android18-7.3-lts:
+    <<: *android
+    branch: 'android18-7.3-lts'
