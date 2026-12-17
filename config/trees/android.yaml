@@ -15,18 +15,6 @@ build_configs:
     <<: *android
     branch: 'android-mainline-tracking'
 
-  android11-5.4:
-    <<: *android
-    branch: 'android11-5.4'
-
-  android12-5.4:
-    <<: *android
-    branch: 'android12-5.4'
-
-  android12-5.4-lts:
-    <<: *android
-    branch: 'android12-5.4-lts'
-
   android12-5.10:
     <<: *android
     branch: 'android12-5.10'
