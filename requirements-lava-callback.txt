@@ -1,4 +1,4 @@
 uwsgi==2.0.31
 uvicorn==0.56.0
-fastapi==0.165.2
+fastapi==0.168.1
 pyjwt==2.15.1
