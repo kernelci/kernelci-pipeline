@@ -372,7 +372,7 @@ platforms:
   meson-gxl-s905d-p230:
     <<: *arm64-device
     mach: amlogic
-    dtb: dtbs/meson-gxl-s905d-p230.dtb
+    dtb: dtbs/amlogic/meson-gxl-s905d-p230.dtb
     compatible: ['amlogic,p230', 'amlogic,s905d', 'amlogic,meson-gxl']
 
   meson-gxl-s905x-libretech-cc:
