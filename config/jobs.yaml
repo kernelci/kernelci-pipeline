@@ -726,6 +726,14 @@ jobs:
     params:
       <<: *kbuild-gcc-15-arm-params
       compiler: gcc-16
+    rules:
+      min_version:
+        version: 6
+        patchlevel: 1
+      tree:
+      - '!android'
+      - '!chromiumos'
+      - '!cip'
 
   kbuild-gcc-15-arm-nfsboot-ltp:
     <<: *kbuild-gcc-15-arm-job
