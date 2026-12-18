@@ -1599,44 +1599,30 @@ jobs:
     <<: *kbuild-gcc-14-powerpc-job
     rules: *build-only-trees-rules
 
-  kbuild-gcc-14-riscv: &kbuild-gcc-14-riscv-job
+  kbuild-gcc-16-riscv: &kbuild-gcc-16-riscv-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:riscv64-kselftest-kernelci
-    params: &kbuild-gcc-14-riscv-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:riscv64-kselftest-kernelci
+    params: &kbuild-gcc-16-riscv-params
       backend: tuxmake
       arch: riscv
-      compiler: gcc-14
+      compiler: gcc-16
       cross_compile: 'riscv64-linux-gnu-'
       defconfig: defconfig
 
-  kbuild-gcc-15-riscv:
-    <<: *kbuild-gcc-14-riscv-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-15:riscv64-kselftest-kernelci
+  kbuild-gcc-16-riscv-android-defconfig:
+    <<: *kbuild-gcc-16-riscv-job
     params:
-      <<: *kbuild-gcc-14-riscv-params
-      compiler: gcc-15
-
-  kbuild-gcc-16-riscv:
-    <<: *kbuild-gcc-14-riscv-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-16:riscv64-kselftest-kernelci
-    params:
-      <<: *kbuild-gcc-14-riscv-params
-      compiler: gcc-16
-
-  kbuild-gcc-14-riscv-android-defconfig:
-    <<: *kbuild-gcc-14-riscv-job
-    params:
-      <<: *kbuild-gcc-14-riscv-params
+      <<: *kbuild-gcc-16-riscv-params
       defconfig:
         - defconfig
         - allnoconfig
     rules:
       <<: *kbuild-riscv-android-rules
 
-  kbuild-gcc-14-riscv-mainline: &kbuild-gcc-14-riscv-mainline-job
-    <<: *kbuild-gcc-14-riscv-job
-    params: &kbuild-gcc-14-riscv-mainline-params
-      <<: *kbuild-gcc-14-riscv-params
+  kbuild-gcc-16-riscv-mainline: &kbuild-gcc-16-riscv-mainline-job
+    <<: *kbuild-gcc-16-riscv-job
+    params: &kbuild-gcc-16-riscv-mainline-params
+      <<: *kbuild-gcc-16-riscv-params
       fragments:
         - 'debug'
         - 'kselftest'
@@ -1648,24 +1634,24 @@ jobs:
       tree:
         - 'mainline'
 
-  kbuild-gcc-14-riscv-mainline-allnoconfig:
-    <<: *kbuild-gcc-14-riscv-mainline-job
+  kbuild-gcc-16-riscv-mainline-allnoconfig:
+    <<: *kbuild-gcc-16-riscv-mainline-job
     params:
-      <<: *kbuild-gcc-14-riscv-mainline-params
+      <<: *kbuild-gcc-16-riscv-mainline-params
       defconfig:
       - defconfig
       - allnoconfig
 
-  kbuild-gcc-14-riscv-mfd:
-    <<: *kbuild-gcc-14-riscv-job
+  kbuild-gcc-16-riscv-mfd:
+    <<: *kbuild-gcc-16-riscv-job
     rules:
       tree:
       - 'lee-mfd'
 
-  kbuild-gcc-14-riscv-nommu_k210_defconfig:
-    <<: *kbuild-gcc-14-riscv-job
+  kbuild-gcc-16-riscv-nommu_k210_defconfig:
+    <<: *kbuild-gcc-16-riscv-job
     params:
-      <<: *kbuild-gcc-14-riscv-params
+      <<: *kbuild-gcc-16-riscv-params
       defconfig: nommu_k210_defconfig
     rules:
       min_version:
@@ -1677,10 +1663,10 @@ jobs:
       - 'stable'
       - 'sashal-next'
 
-  kbuild-gcc-14-riscv-smp:
-    <<: *kbuild-gcc-14-riscv-job
+  kbuild-gcc-16-riscv-smp:
+    <<: *kbuild-gcc-16-riscv-job
     params:
-      <<: *kbuild-gcc-14-riscv-params
+      <<: *kbuild-gcc-16-riscv-params
       fragments:
         - 'CONFIG_SMP=n'
     rules:

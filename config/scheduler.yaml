@@ -809,29 +809,29 @@ scheduler:
       - imx93-11x11-frdm
 
   - job: baseline-riscv-broonie
-    event: &kbuild-gcc-14-riscv-node-event
+    event: &kbuild-gcc-16-riscv-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-14-riscv
+      name: kbuild-gcc-16-riscv
     runtime: *lava-broonie-runtime
     platforms:
       - jh7110-starfive-visionfive-2-v1-3b
 
   - job: baseline-riscv-clabbe
-    event: *kbuild-gcc-14-riscv-node-event
+    event: *kbuild-gcc-16-riscv-node-event
     runtime: *lava-clabbe-runtime
     platforms:
       - sun20i-d1-nezha
       - jh7100-starfive-visionfive-v1
 
   - job: baseline-riscv-collabora
-    event: *kbuild-gcc-14-riscv-node-event
+    event: *kbuild-gcc-16-riscv-node-event
     runtime: *lava-collabora-runtime
     platforms:
       - spacemit-k1-bananapi-f3
       - eic7700-hifive-premier-p550
 
   - job: baseline-riscv-qualcomm
-    event: *kbuild-gcc-14-riscv-node-event
+    event: *kbuild-gcc-16-riscv-node-event
     runtime:
       type: lava
       name: lava-kci-qualcomm
@@ -1308,40 +1308,28 @@ scheduler:
     <<: *build-k8s-all
     rules: *build-only-fallback-no-efi-rules
 
-  - job: kbuild-gcc-14-riscv
-    <<: *build-k8s-all
-    rules:
-      tree:
-        - '!efi'
-
-  - job: kbuild-gcc-15-riscv
-    <<: *build-k8s-all
-    rules:
-      tree:
-        - '!efi'
-
   - job: kbuild-gcc-16-riscv
     <<: *build-k8s-all
     rules:
       tree:
         - '!efi'
 
-  - job: kbuild-gcc-14-riscv-android-defconfig
+  - job: kbuild-gcc-16-riscv-android-defconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-riscv-mainline
+  - job: kbuild-gcc-16-riscv-mainline
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-riscv-mainline-allnoconfig
+  - job: kbuild-gcc-16-riscv-mainline-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-riscv-mfd
+  - job: kbuild-gcc-16-riscv-mfd
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-riscv-nommu_k210_defconfig
+  - job: kbuild-gcc-16-riscv-nommu_k210_defconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-riscv-smp
+  - job: kbuild-gcc-16-riscv-smp
     <<: *build-k8s-all
 
   - job: kbuild-gcc-14-s390
@@ -2148,7 +2136,7 @@ scheduler:
       - purwa-evk
 
   - job: kselftest-riscv-ramdisk
-    event: *kbuild-gcc-14-riscv-node-event
+    event: *kbuild-gcc-16-riscv-node-event
     runtime:
       type: lava
       name: lava-kci-qualcomm
