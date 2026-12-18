@@ -67,7 +67,7 @@ _anchors:
     <<: *lava-job-collabora
     event: &test-job-x86-event
       <<: *kbuild-event
-      name: kbuild-gcc-14-x86
+      name: kbuild-gcc-16-x86
 
   test-job-x86-amd: &test-job-x86-amd
     <<: *test-job-x86
