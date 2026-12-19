@@ -233,15 +233,25 @@ scheduler:
   # These tests reconfigure the network device which does not work at
   # all with NFS root, they should only be run on platforms that use
   # disk images or ramdisk only setups such as qemu.
-  - job: kselftest-net-pull-labs
-    event:
+  - job: kselftest-net-shard1-pull-labs
+    event: &kbuild-gcc-16-arm64-nfsboot-node-event
       <<: *node-event-kbuild
       name: kbuild-gcc-16-arm64-nfsboot
-    runtime:
+    runtime: &kselftest-net-pull-labs-runtime
       type: pull_labs
       name: pull-labs-demo
-    platforms:
+    platforms: &kselftest-net-pull-labs-platforms
       - qemu-arm64
+
+  - job: kselftest-net-shard2-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-shard3-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
 
   - job: kselftest-breakpoints-pull-labs
     event: *kbuild-gcc-16-arm64-node-event
