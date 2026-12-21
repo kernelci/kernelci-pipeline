@@ -1345,9 +1345,6 @@ class Scheduler(Service):
             event = None
             try:
                 event = self._api_helper.receive_event_data(sub_id, block=False)
-                if not event:
-                    # If we received a keep-alive event, just continue
-                    continue
             except Exception as e:
                 with self._stop_thread_lock:
                     if self._stop_thread:
@@ -1372,7 +1369,11 @@ class Scheduler(Service):
                     )
                     return False
                 continue
+            # A keep-alive is a successful poll. Otherwise idle channels
+            # accumulate unrelated outages until the watchdog kills the worker.
             subscribe_retries = 0
+            if not event:
+                continue
             if channel == "node" and not self._api_helper.pubsub_event_filter(
                 sub_id, event
             ):
