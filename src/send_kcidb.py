@@ -329,11 +329,15 @@ class KCIDBBridge(Service):
         }
         artifacts = node.get("artifacts")
         if artifacts:
+            # A failed TuxMake build can exit before config is renamed to
+            # .config (published as _config).
+            config_key = "_config" if "_config" in artifacts else "config"
             parsed_build_node["output_files"] = self._get_output_files(
-                artifacts=artifacts, exclude_properties=("build_log", "_config")
+                artifacts=artifacts,
+                exclude_properties=("build_log", config_key),
             )
             parsed_build_node["input_files"] = None
-            parsed_build_node["config_url"] = artifacts.get("_config")
+            parsed_build_node["config_url"] = artifacts.get(config_key)
             parsed_build_node["log_url"] = artifacts.get("build_log")
             log_url = parsed_build_node["log_url"]
             if log_url:
