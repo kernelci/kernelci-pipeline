@@ -809,6 +809,62 @@ class TestSchedulerEventDecoupling(unittest.TestCase):
         scheduler._run_job.assert_not_called()
         scheduler._process_event.assert_not_called()
 
+    def test_idle_channel_reconnects_after_keepalives(self):
+        """A keep-alive separates outages even when no jobs are retried."""
+        scheduler = self._make_scheduler()
+        scheduler._context = {"retry": 1}
+        scheduler._subscriber_id.return_value = "scheduler_lava:retry"
+        helper = scheduler._api_helper
+        helper.subscribe_filters.side_effect = [2, 3, 4, 5]
+        polls = []
+
+        def receive(sub_id, block=False):
+            polls.append((sub_id, block))
+            if len(polls) > 8:
+                self._stop(scheduler)
+                return {"id": "requested-retry"}
+            if len(polls) % 2:
+                raise ConnectionError("subscription expired")
+            return None
+
+        helper.receive_event_data.side_effect = receive
+        events = queue.Queue()
+        self.assertTrue(
+            Scheduler._receive_events(scheduler, "retry", 1, events)
+        )
+        self.assertEqual(
+            polls, [(i, False) for i in (1, 2, 2, 3, 3, 4, 4, 5, 5)]
+        )
+        self.assertEqual(scheduler._context["retry"], 5)
+        self.assertEqual(helper.subscribe_filters.call_count, 4)
+        helper.subscribe_filters.assert_called_with(
+            None,
+            channel="retry",
+            promiscuous=False,
+            subscriber_id="scheduler_lava:retry",
+        )
+        self.assertEqual(events.get_nowait(), {"id": "requested-retry"})
+        self.assertTrue(events.empty())
+
+    def test_consecutive_receive_errors_still_stop_receiver(self):
+        """Limit retries when every poll fails, even after re-subscribing."""
+        scheduler = self._make_scheduler()
+        helper = scheduler._api_helper
+
+        def receive(_sub_id, block=False):
+            if helper.receive_event_data.call_count > 4:
+                self._stop(scheduler)
+                return None
+            raise ConnectionError("unavailable")
+
+        helper.receive_event_data.side_effect = receive
+        events = queue.Queue()
+        self.assertFalse(
+            Scheduler._receive_events(scheduler, "node", 1, events)
+        )
+        self.assertEqual(helper.receive_event_data.call_count, 4)
+        self.assertTrue(events.empty())
+
     def test_receiver_keeps_polling_while_processing_is_stuck(self):
         """A processing thread stuck on one event must not stop polling."""
         scheduler = self._make_scheduler()
