@@ -47,6 +47,9 @@ jobs:
         run: |
           python -m pip install 'kernelci @ git+https://github.com/kernelci/kernelci-core.git@main'
 
+      - name: Test KCIDB build metadata
+        run: python -m pytest tests/test_send_kcidb.py -v
+
       - name: Test scheduler and Kubernetes reconciliation
         env:
           PYTHONPATH: src
