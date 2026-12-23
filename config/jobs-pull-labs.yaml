@@ -400,6 +400,60 @@ jobs:
       job_timeout: 30
     kcidb_test_suite: kselftest.net-tcp_ao
 
+  kselftest-net-can-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-can
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-can
+
+  kselftest-net-netfilter-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-netfilter
+      job_timeout: 60
+    kcidb_test_suite: kselftest.net-netfilter
+
+  kselftest-net-openvswitch-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-openvswitch
+      job_timeout: 45
+    kcidb_test_suite: kselftest.net-openvswitch
+
+  kselftest-net-ovpn-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-ovpn
+      job_timeout: 45
+    kcidb_test_suite: kselftest.net-ovpn
+
+  kselftest-net-packetdrill-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-packetdrill
+      job_timeout: 45
+    kcidb_test_suite: kselftest.net-packetdrill
+
+  kselftest-net-ppp-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-ppp
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-ppp
+
   kselftest-x86-pull-labs:
     template: kselftest-pull-labs.jinja2
     kind: job

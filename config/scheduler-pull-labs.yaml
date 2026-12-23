@@ -298,6 +298,36 @@ scheduler:
     runtime: *kselftest-net-pull-labs-runtime
     platforms: *kselftest-net-pull-labs-platforms
 
+  - job: kselftest-net-can-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-netfilter-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-openvswitch-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-ovpn-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-packetdrill-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-ppp-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
   - job: kselftest-breakpoints-pull-labs
     event: *kbuild-gcc-16-arm64-node-event
     runtime:
