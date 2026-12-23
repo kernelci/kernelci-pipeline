@@ -326,6 +326,80 @@ jobs:
       <<: *kselftest-net-pull-labs-params
       shard_index: 3
 
+  kselftest-net-forwarding-shard1-pull-labs: &kselftest-net-forwarding-pull-labs-job
+    <<: *kselftest-net-pull-labs-job
+    params: &kselftest-net-forwarding-pull-labs-params
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-forwarding
+      job_timeout: 150
+      shard_number: 4
+      shard_index: 1
+    kcidb_test_suite: kselftest.net-forwarding
+
+  kselftest-net-forwarding-shard2-pull-labs:
+    <<: *kselftest-net-forwarding-pull-labs-job
+    params:
+      <<: *kselftest-net-forwarding-pull-labs-params
+      shard_index: 2
+
+  kselftest-net-forwarding-shard3-pull-labs:
+    <<: *kselftest-net-forwarding-pull-labs-job
+    params:
+      <<: *kselftest-net-forwarding-pull-labs-params
+      shard_index: 3
+
+  kselftest-net-forwarding-shard4-pull-labs:
+    <<: *kselftest-net-forwarding-pull-labs-job
+    params:
+      <<: *kselftest-net-forwarding-pull-labs-params
+      shard_index: 4
+
+  kselftest-net-af_unix-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-af_unix
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-af_unix
+
+  kselftest-net-hsr-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-hsr
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-hsr
+
+  kselftest-net-mptcp-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-mptcp
+      job_timeout: 90
+    kcidb_test_suite: kselftest.net-mptcp
+
+  kselftest-net-rds-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-rds
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-rds
+
+  kselftest-net-tcp_ao-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-tcp_ao
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-tcp_ao
+
   kselftest-x86-pull-labs:
     template: kselftest-pull-labs.jinja2
     kind: job

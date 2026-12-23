@@ -253,6 +253,51 @@ scheduler:
     runtime: *kselftest-net-pull-labs-runtime
     platforms: *kselftest-net-pull-labs-platforms
 
+  - job: kselftest-net-forwarding-shard1-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-forwarding-shard2-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-forwarding-shard3-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-forwarding-shard4-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-af_unix-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-hsr-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-mptcp-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-rds-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
+  - job: kselftest-net-tcp_ao-pull-labs
+    event: *kbuild-gcc-16-arm64-nfsboot-node-event
+    runtime: *kselftest-net-pull-labs-runtime
+    platforms: *kselftest-net-pull-labs-platforms
+
   - job: kselftest-breakpoints-pull-labs
     event: *kbuild-gcc-16-arm64-node-event
     runtime:
