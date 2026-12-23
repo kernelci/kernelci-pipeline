@@ -299,6 +299,7 @@ jobs:
     priority: low
     params: &kselftest-net-pull-labs-params
       <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
       collection: net
       job_timeout: 150
       shard_number: 3

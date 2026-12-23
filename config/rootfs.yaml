@@ -21,6 +21,10 @@ rootfs:
   bullseye:
     nfsroot: 'http://storage.kernelci.org/images/rootfs/debian/bullseye/20240129.0/{debarch}'
 
+  forky-kselftest-net:
+    nfsroot: 'https://storage.kernelci.org/images/rootfs/debian/forky-kselftest-net/20261223.0/{debarch}'
+    ramdiskroot: 'https://storage.kernelci.org/images/rootfs/debian/forky-kselftest-net/20261223.0/{debarch}'
+
   trixie:
     nfsroot: 'http://storage.kernelci.org/images/rootfs/debian/trixie/20261026.0/{debarch}'
 
