@@ -755,7 +755,8 @@ in {runtime}",
             self.log.error(f"Failed to find unprocessed nodes: {str(exc)}")
             return []
 
-        if len(nodes) < chunksize:
+        # Use the unfiltered count: a full page means more nodes are waiting
+        if len(all_nodes) < chunksize:
             self._last_unprocessed_search = time.time()
         if nodes:
             return nodes

@@ -59,3 +59,26 @@ def test_build_config_url(configs, expected_url, extra_outputs):
         "metadata",
         *extra_outputs,
     ]
+
+
+@pytest.mark.parametrize("page_size, pauses", [(3, False), (2, True)])
+def test_backlog_search_pauses_only_after_short_page(page_size, pauses):
+    bridge = object.__new__(KCIDBBridge)
+    bridge._logger = Mock()
+    bridge._api = Mock()
+    bridge._last_unprocessed_search = None
+    page = [
+        {"id": str(i), "kind": "job", "result": "pass", "retry_counter": 0}
+        for i in range(page_size)
+    ]
+    # An incomplete job that will be retried is filtered out of the result
+    page[0]["result"] = "incomplete"
+    bridge._api.node.findfast.return_value = page
+
+    nodes = bridge._find_unprocessed_node(3)
+
+    assert nodes == page[1:]
+    bridge._api.node.bulkset.assert_called_once_with(
+        ["0"], "processed_by_kcidb_bridge", "True"
+    )
+    assert (bridge._last_unprocessed_search is not None) == pauses
