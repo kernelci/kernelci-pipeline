@@ -39,7 +39,7 @@ def test_missing_or_ambiguous_tag(times):
 AS_OF = datetime.fromisoformat("2026-11-25T10:00:00+00:00")
 
 
-def deploy(run_id, created, applied):
+def deploy(run_id, created, applied, step="Deploy to production"):
     run = {
         "id": run_id,
         "html_url": f"https://github.com/{resolver.CORE}/actions/runs/{run_id}",
@@ -55,7 +55,7 @@ def deploy(run_id, created, applied):
             "run_attempt": 1,
             "steps": [
                 {
-                    "name": "Deploy to production",
+                    "name": step,
                     "conclusion": "success",
                     "completed_at": applied,
                 }
@@ -121,6 +121,21 @@ def test_rollout_boundaries(monkeypatch, applied, expected_id):
         assert (
             plan["deployment"]["url"] == history[expected_id - 1][0]["html_url"]
         )
+
+
+def test_helm_deployment_after_manifest_deployment(monkeypatch):
+    history = [
+        deploy(1, "2026-11-22T02:00:00Z", "2026-11-22T03:00:00Z"),
+        deploy(
+            2,
+            "2026-11-23T02:00:00Z",
+            "2026-11-23T03:00:00Z",
+            step="Upgrade the production Helm releases",
+        ),
+    ]
+    mock_history(monkeypatch, history)
+    plan = resolver.forecast_plan(AS_OF, 1)
+    assert plan["deployment"]["url"] == history[1][0]["html_url"]
 
 
 def test_no_known_baseline(monkeypatch):
