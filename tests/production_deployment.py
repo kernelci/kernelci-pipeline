@@ -8,6 +8,11 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 CORE = "kernelci/kernelci-core"
+APPLY_STEPS = (
+    "Upgrade the production Helm releases",
+    # Deployments before 2026-12-22. Runs in the history keep this name.
+    "Deploy to production",
+)
 # The six-hour build timeout starts after the checkout has produced a build node.
 DEFAULT_FORECAST_GRACE_HOURS = 7
 
@@ -102,7 +107,7 @@ def successful_applies(jobs):
         if job["name"] == "deploy-k8s-production":
             for step in job.get("steps", []):
                 if (
-                    step["name"] == "Deploy to production"
+                    step["name"] in APPLY_STEPS
                     and step["conclusion"] == "success"
                 ):
                     yield step["completed_at"], job["run_attempt"]
