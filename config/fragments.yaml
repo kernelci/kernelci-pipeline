@@ -529,6 +529,9 @@ fragments:
   ltp:
     path: "kernel/configs/ltp.config"
     configs:
+      # LTP reads the kernel config to check test requirements
+      - 'CONFIG_IKCONFIG=y'
+      - 'CONFIG_IKCONFIG_PROC=y'
       # Namespaces: containers, cve, syscalls
       - 'CONFIG_NAMESPACES=y'
       - 'CONFIG_USER_NS=y'
@@ -574,6 +577,7 @@ fragments:
       # Syscalls
       - 'CONFIG_AIO=y'
       - 'CONFIG_EVENTFD=y'
+      - 'CONFIG_POSIX_MQUEUE=y'
       - 'CONFIG_IO_URING=y'
       - 'CONFIG_FUTEX=y'
       - 'CONFIG_FUTEX_PI=y'
