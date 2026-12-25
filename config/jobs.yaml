@@ -1178,6 +1178,7 @@ jobs:
       <<: *kbuild-gcc-14-arm64-params
       fragments:
         - 'arm64-chromebook'
+        - 'CONFIG_ARM64_16K_PAGES=y'
         - 'kselftest'
     rules:
       tree:
