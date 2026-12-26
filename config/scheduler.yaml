@@ -839,24 +839,24 @@ scheduler:
       - k3-pico-itx
 
   - job: baseline-x86
-    event: &kbuild-gcc-14-x86-node-event
+    event: &kbuild-gcc-16-x86-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-14-x86
+      name: kbuild-gcc-16-x86
     runtime: *lava-collabora-runtime
     platforms: &collabora-x86-platforms
       - qemu-x86_64
       - aaeon-UPN-EHLX4RE-A10-0864
 
   - job: baseline-x86-baylibre
-    event: *kbuild-gcc-14-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *lava-baylibre-runtime
     platforms:
       - qemu-x86_64
 
   - job: baseline-x86-kcidebug-amd
-    event: &kbuild-gcc-14-x86-kcidebug-node-event
+    event: &kbuild-gcc-16-x86-kcidebug-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-14-x86-kcidebug
+      name: kbuild-gcc-16-x86-kcidebug
     runtime: *lava-collabora-runtime
     platforms:
       - acer-R721T-grunt
@@ -867,7 +867,7 @@ scheduler:
       - lenovo-TPad-C13-Yoga-zork
 
   - job: baseline-x86-kcidebug-intel
-    event: *kbuild-gcc-14-x86-kcidebug-node-event
+    event: *kbuild-gcc-16-x86-kcidebug-node-event
     runtime: *lava-collabora-runtime
     platforms:
       - acer-cbv514-1h-34uz-brya
@@ -879,14 +879,14 @@ scheduler:
   - job: baseline-x86-mfd
     event:
       <<: *node-event-kbuild
-      name: kbuild-gcc-14-x86-mfd
+      name: kbuild-gcc-16-x86-mfd
     runtime: *lava-collabora-runtime
     platforms:
       - qemu-x86_64
       - aaeon-UPN-EHLX4RE-A10-0864
 
   - job: blktests-ddp-x86
-    event: *kbuild-gcc-14-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *lava-collabora-runtime
     platforms:
       - supermicro-as-2015hr-tnr
@@ -1354,61 +1354,55 @@ scheduler:
       tree:
         - '!efi'
 
-  - job: kbuild-gcc-14-x86
+  - job: kbuild-gcc-16-x86
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-15-x86
+  - job: kbuild-gcc-16-x86-aws-ec2
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-aws-ec2
-    <<: *build-k8s-all
-
-  - job: kbuild-gcc-15-x86-aws-ec2
-    <<: *build-k8s-all
-
-  - job: kbuild-gcc-14-x86-allnoconfig
+  - job: kbuild-gcc-16-x86-allnoconfig
     <<: *build-k8s-all
 
   - job: kbuild-clang-23-x86-android-allmodconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-android-allnoconfig
+  - job: kbuild-gcc-16-x86-android-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-build-only
+  - job: kbuild-gcc-16-x86-build-only
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-kcidebug
+  - job: kbuild-gcc-16-x86-kcidebug
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-kselftest
+  - job: kbuild-gcc-16-x86-kselftest
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-mainline
+  - job: kbuild-gcc-16-x86-mainline
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-mainline-allnoconfig
+  - job: kbuild-gcc-16-x86-mainline-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-next
+  - job: kbuild-gcc-16-x86-next
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-next-allnoconfig
+  - job: kbuild-gcc-16-x86-next-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-mediatek
+  - job: kbuild-gcc-16-x86-mediatek
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-mfd
+  - job: kbuild-gcc-16-x86-mfd
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-preempt_rt
+  - job: kbuild-gcc-16-x86-preempt_rt
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-preempt_rt_x86_board
+  - job: kbuild-gcc-16-x86-preempt_rt_x86_board
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-x86-tinyconfig
+  - job: kbuild-gcc-16-x86-tinyconfig
     <<: *build-k8s-all
 
   - job: kselftest-acct
@@ -2875,17 +2869,17 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-cyclicdeadline
-    event: &kbuild-gcc-14-x86-preempt_rt-node-event
+    event: &kbuild-gcc-16-x86-preempt_rt-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-14-x86-preempt_rt
+      name: kbuild-gcc-16-x86-preempt_rt
     runtime: *lava-collabora-runtime
     platforms: &collabora-x86-nfs-platforms
       - aaeon-UPN-EHLX4RE-A10-0864
 
   - job: rt-tests-cyclicdeadline
-    event: &kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: &kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-14-x86-preempt_rt_x86_board
+      name: kbuild-gcc-16-x86-preempt_rt_x86_board
     runtime: *lava-collabora-runtime
     platforms: &collabora-x86-rt-chromebook-platforms
       - acer-cbv514-1h-34uz-brya
@@ -2922,12 +2916,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-cyclictest
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-cyclictest
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -2957,12 +2951,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-pi-stress
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-pi-stress
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -2992,12 +2986,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-pmqtest
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-pmqtest
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3027,12 +3021,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-ptsematest
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-ptsematest
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3062,12 +3056,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-rt-migrate-test
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-rt-migrate-test
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3097,12 +3091,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-rtla-osnoise
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-rtla-osnoise
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3132,12 +3126,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-rtla-timerlat
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-rtla-timerlat
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3167,12 +3161,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-signaltest
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-signaltest
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3202,12 +3196,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-sigwaittest
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-sigwaittest
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3237,12 +3231,12 @@ scheduler:
     platforms: *collabora-arm64-chromebook-platforms
 
   - job: rt-tests-svsematest
-    event: *kbuild-gcc-14-x86-preempt_rt-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-nfs-platforms
 
   - job: rt-tests-svsematest
-    event: *kbuild-gcc-14-x86-preempt_rt_x86_board-node-event
+    event: *kbuild-gcc-16-x86-preempt_rt_x86_board-node-event
     runtime: *lava-collabora-runtime
     platforms: *collabora-x86-rt-chromebook-platforms
 
@@ -3252,7 +3246,7 @@ scheduler:
     platforms: *collabora-arm-preempt_rt-platforms
 
   - job: sleep
-    event: *kbuild-gcc-14-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *lava-collabora-runtime
     platforms:
       - asus-CX3402CVA-brya

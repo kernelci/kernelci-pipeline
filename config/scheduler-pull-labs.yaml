@@ -359,9 +359,9 @@ scheduler:
       - qemu-riscv64
 
   - job: baseline-x86-pull-labs-demo
-    event: &kbuild-gcc-15-x86-node-event
+    event: &kbuild-gcc-16-x86-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-15-x86
+      name: kbuild-gcc-16-x86
     runtime:
       type: pull_labs
       name: pull-labs-demo
@@ -369,9 +369,9 @@ scheduler:
       - qemu-x86_64
 
   - job: baseline-x86-aws-ec2
-    event: &kbuild-gcc-14-x86-aws-ec2-node-event
+    event: &kbuild-gcc-16-x86-aws-ec2-node-event
       <<: *node-event-kbuild
-      name: kbuild-gcc-15-x86-aws-ec2
+      name: kbuild-gcc-16-x86-aws-ec2
     runtime: &pull-labs-aws-ec2-runtime
       type: pull_labs
       name: pull-labs-aws-ec2
@@ -387,7 +387,7 @@ scheduler:
       - aws-ec2-arm64
 
   - job: ltp-smoke-aws-ec2
-    event: *kbuild-gcc-14-x86-aws-ec2-node-event
+    event: *kbuild-gcc-16-x86-aws-ec2-node-event
     runtime: *pull-labs-aws-ec2-runtime
     platforms:
       - aws-ec2-x86_64
@@ -422,7 +422,7 @@ scheduler:
       - nvidia-p5042-gh200
 
   - job: baseline-x86-sasha-lab
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms:
       - hpe-proliant-dl345-gen11
@@ -446,7 +446,7 @@ scheduler:
       - nvidia-p5042-gh200
 
   - job: ltp-smoke-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: &sasha-lab-x86-platforms
       - hpe-proliant-dl345-gen11
@@ -457,7 +457,7 @@ scheduler:
     platforms: *sasha-lab-arm64-platforms
 
   - job: kselftest-cgroup-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -467,7 +467,7 @@ scheduler:
     platforms: *sasha-lab-arm64-platforms
 
   - job: kselftest-cpu-hotplug-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -477,7 +477,7 @@ scheduler:
     platforms: *sasha-lab-arm64-platforms
 
   - job: kselftest-futex-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -519,7 +519,7 @@ scheduler:
       - nvidia-p3809-gb300
 
   - job: ltp-syscalls-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -529,7 +529,7 @@ scheduler:
     platforms: *sasha-lab-arm64-servers
 
   - job: ltp-syscalls-sasha-lab
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -539,7 +539,7 @@ scheduler:
     platforms: *sasha-lab-arm64-servers
 
   - job: kselftest-mm-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -549,7 +549,7 @@ scheduler:
     platforms: *sasha-lab-arm64-servers
 
   - job: kselftest-kvm-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -561,7 +561,7 @@ scheduler:
     platforms: *sasha-lab-arm64-servers
 
   - job: kselftest-x86-pull-labs
-    event: *kbuild-gcc-15-x86-node-event
+    event: *kbuild-gcc-16-x86-node-event
     runtime: *sasha-lab-runtime
     platforms: *sasha-lab-x86-platforms
 
@@ -598,7 +598,7 @@ scheduler:
 # accept both, otherwise the job runs and reports against one kernel only.
 #
 #  - job: unixbench-aws-ec2
-#    event: *kbuild-gcc-14-x86-aws-ec2-node-event
+#    event: *kbuild-gcc-16-x86-aws-ec2-node-event
 #    runtime: *pull-labs-aws-ec2-runtime
 #    platforms:
 #      - aws-ec2-x86_64
