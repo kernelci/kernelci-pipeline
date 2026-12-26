@@ -56,9 +56,14 @@ storage_cred = "?sv=REPLACE_WITH_API_TOKEN"
 
 4. A LAVA runtime token configured in [`config/kernelci.toml`](../config/kernelci.toml):
 
+The optional `storage_upload_prefix` setting places callback logs and JSON/YAML
+artifacts under a lab-specific folder. When it is omitted, the existing
+`<job-name>-<job-id>` storage directory is used.
+
 ```toml
 [runtime.lava-kci-qualcomm]
 runtime_token="REPLACE_WITH_LAVA_RUNTIME_TOKEN"
+storage_upload_prefix = "qualcomm"
 ```
 
 ## Scheduler CLI Options Used in This Setup
