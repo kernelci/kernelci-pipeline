@@ -930,9 +930,6 @@ scheduler:
   - job: kbuild-clang-23-arm-allmodconfig
     <<: *build-k8s-all
 
-  - job: kbuild-clang-23-arm-android
-    <<: *build-k8s-all
-
   - job: kbuild-clang-23-arm-android-allmodconfig
     <<: *build-k8s-all
 
