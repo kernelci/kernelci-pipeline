@@ -1023,20 +1023,20 @@ scheduler:
   - job: kbuild-clang-23-x86-kselftest
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-arc-build-only
+  - job: kbuild-gcc-16-arc-build-only
     <<: *build-k8s-all
     rules: *build-only-fallback-rules
 
-  - job: kbuild-gcc-14-arc-hs_smp_defconfig-allnoconfig
+  - job: kbuild-gcc-16-arc-hs_smp_defconfig-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-arc-haps_hs_smp_defconfig
+  - job: kbuild-gcc-16-arc-haps_hs_smp_defconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-arc-mainline
+  - job: kbuild-gcc-16-arc-mainline
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-arc-mainline-allnoconfig
+  - job: kbuild-gcc-16-arc-mainline-allnoconfig
     <<: *build-k8s-all
 
   - job: kbuild-gcc-14-arm
@@ -1239,72 +1239,66 @@ scheduler:
   - job: kbuild-gcc-14-arm64-preempt_rt_chromebook_nokvm
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386
+  - job: kbuild-gcc-16-i386
     <<: *build-k8s-all
 
   - job: kbuild-clang-23-i386-allmodconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-allnoconfig
+  - job: kbuild-gcc-16-i386-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-android-allnoconfig
+  - job: kbuild-gcc-16-i386-android-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-tinyconfig
+  - job: kbuild-gcc-16-i386-tinyconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-kselftest
+  - job: kbuild-gcc-16-i386-kselftest
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-mainline
+  - job: kbuild-gcc-16-i386-mainline
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-mainline-allnoconfig
+  - job: kbuild-gcc-16-i386-mainline-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-i386-mfd
+  - job: kbuild-gcc-16-i386-mfd
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-loongarch
+  - job: kbuild-gcc-16-loongarch
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-15-loongarch
+  - job: kbuild-gcc-16-loongarch-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-loongarch-allnoconfig
-    <<: *build-k8s-all
-
-  - job: kbuild-gcc-14-loongarch-build-only
+  - job: kbuild-gcc-16-loongarch-build-only
     <<: *build-k8s-all
     rules: *build-only-fallback-rules
 
-  - job: kbuild-gcc-14-mips-32r2el_defconfig
+  - job: kbuild-gcc-16-mips-32r2el_defconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-mips-allnoconfig
+  - job: kbuild-gcc-16-mips-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-mips-build-only
+  - job: kbuild-gcc-16-mips-build-only
     <<: *build-k8s-all
     rules: *build-only-fallback-no-efi-rules
 
-  - job: kbuild-gcc-14-mips-mainline
+  - job: kbuild-gcc-16-mips-mainline
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-mips-mainline-allnoconfig
+  - job: kbuild-gcc-16-mips-mainline-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-powerpc
+  - job: kbuild-gcc-16-powerpc
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-15-powerpc
+  - job: kbuild-gcc-16-powerpc-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-powerpc-allnoconfig
-    <<: *build-k8s-all
-
-  - job: kbuild-gcc-14-powerpc-build-only
+  - job: kbuild-gcc-16-powerpc-build-only
     <<: *build-k8s-all
     rules: *build-only-fallback-no-efi-rules
 
@@ -1344,20 +1338,17 @@ scheduler:
   - job: kbuild-gcc-14-riscv-smp
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-s390
+  - job: kbuild-gcc-16-s390
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-15-s390
+  - job: kbuild-gcc-16-s390-allnoconfig
     <<: *build-k8s-all
 
-  - job: kbuild-gcc-14-s390-allnoconfig
-    <<: *build-k8s-all
-
-  - job: kbuild-gcc-14-s390-build-only
+  - job: kbuild-gcc-16-s390-build-only
     <<: *build-k8s-all
     rules: *build-only-fallback-no-efi-rules
 
-  - job: kbuild-gcc-14-um
+  - job: kbuild-gcc-16-um
     <<: *build-k8s-all
     rules:
       tree:
