@@ -2,6 +2,9 @@
 {%- set base_template = 'base/pull_labs.jinja2' %}
 {%- set kselftest_collection = collection %}
 {%- set test_timeout = (job_timeout | default(30)) * 60 %}
+{%- if shard_number is defined %}
+{%-   do tuxrun_parameters.update({'SHARD_NUMBER': shard_number, 'SHARD_INDEX': shard_index}) %}
+{%- endif %}
 
 {%- set test_definitions = [
   {
