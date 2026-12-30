@@ -115,11 +115,16 @@ _anchors:
         - 'kselftest-net'
 
   kbuild-gcc-16-arm64-job: &kbuild-gcc-16-arm64-job
-    <<: *kbuild-gcc-15-arm64-job
+    <<: *kbuild-job
     image: ghcr.io/kernelci/{image_prefix}gcc-16:arm64-kselftest-kernelci
     params: &kbuild-gcc-16-arm64-params
-      <<: *kbuild-gcc-15-arm64-params
+      backend: tuxmake
+      arch: arm64
       compiler: gcc-16
+      cross_compile: 'aarch64-linux-gnu-'
+      defconfig: defconfig
+      fragments:
+        - 'lab-setup'
 
   kbuild-gcc-15-x86-job: &kbuild-gcc-15-x86-job
     <<: *kbuild-job
@@ -721,11 +726,22 @@ jobs:
       defconfig: multi_v7_defconfig
 
   kbuild-gcc-16-arm:
-    <<: *kbuild-gcc-15-arm-job
+    <<: *kbuild-job
     image: ghcr.io/kernelci/{image_prefix}gcc-16:arm-kselftest-kernelci
     params:
-      <<: *kbuild-gcc-15-arm-params
+      backend: tuxmake
+      arch: arm
       compiler: gcc-16
+      cross_compile: 'arm-linux-gnueabihf-'
+      defconfig: multi_v7_defconfig
+    rules:
+      min_version:
+        version: 6
+        patchlevel: 1
+      tree:
+      - '!android'
+      - '!chromiumos'
+      - '!cip'
 
   kbuild-gcc-15-arm-nfsboot-ltp:
     <<: *kbuild-gcc-15-arm-job
@@ -1041,7 +1057,7 @@ jobs:
   kbuild-gcc-16-arm64-baseline: *kbuild-gcc-16-arm64-job
 
   kbuild-gcc-16-arm64-nfsboot: &kbuild-gcc-16-arm64-nfsboot-job
-    <<: *kbuild-gcc-15-arm64-nfsboot-job
+    <<: *kbuild-job
     image: ghcr.io/kernelci/{image_prefix}gcc-16:arm64-kselftest-kernelci
     params:
       arch: arm64
