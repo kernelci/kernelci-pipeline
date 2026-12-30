@@ -293,14 +293,17 @@ jobs:
 
   # These need to run in something like qemu that uses a local disk
   # since they change the network configuration which disrupts NFS.
-  kselftest-net-pull-labs:
+  kselftest-net-shard1-pull-labs: &kselftest-net-pull-labs-job
     template: kselftest-pull-labs.jinja2
     kind: job
     priority: low
-    params:
+    params: &kselftest-net-pull-labs-params
       <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
       collection: net
-      job_timeout: 180
+      job_timeout: 150
+      shard_number: 3
+      shard_index: 1
     rules:
       tree:
         - mainline
@@ -310,6 +313,146 @@ jobs:
         - net-next
         - netdev-testing
     kcidb_test_suite: kselftest.net
+
+  kselftest-net-shard2-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-net-pull-labs-params
+      shard_index: 2
+
+  kselftest-net-shard3-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-net-pull-labs-params
+      shard_index: 3
+
+  kselftest-net-forwarding-shard1-pull-labs: &kselftest-net-forwarding-pull-labs-job
+    <<: *kselftest-net-pull-labs-job
+    params: &kselftest-net-forwarding-pull-labs-params
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-forwarding
+      job_timeout: 150
+      shard_number: 4
+      shard_index: 1
+    kcidb_test_suite: kselftest.net-forwarding
+
+  kselftest-net-forwarding-shard2-pull-labs:
+    <<: *kselftest-net-forwarding-pull-labs-job
+    params:
+      <<: *kselftest-net-forwarding-pull-labs-params
+      shard_index: 2
+
+  kselftest-net-forwarding-shard3-pull-labs:
+    <<: *kselftest-net-forwarding-pull-labs-job
+    params:
+      <<: *kselftest-net-forwarding-pull-labs-params
+      shard_index: 3
+
+  kselftest-net-forwarding-shard4-pull-labs:
+    <<: *kselftest-net-forwarding-pull-labs-job
+    params:
+      <<: *kselftest-net-forwarding-pull-labs-params
+      shard_index: 4
+
+  kselftest-net-af_unix-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-af_unix
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-af_unix
+
+  kselftest-net-hsr-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-hsr
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-hsr
+
+  kselftest-net-mptcp-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-mptcp
+      job_timeout: 90
+    kcidb_test_suite: kselftest.net-mptcp
+
+  kselftest-net-rds-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-rds
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-rds
+
+  kselftest-net-tcp_ao-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-tcp_ao
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-tcp_ao
+
+  kselftest-net-can-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-can
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-can
+
+  kselftest-net-netfilter-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-netfilter
+      job_timeout: 60
+    kcidb_test_suite: kselftest.net-netfilter
+
+  kselftest-net-openvswitch-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-openvswitch
+      job_timeout: 45
+    kcidb_test_suite: kselftest.net-openvswitch
+
+  kselftest-net-ovpn-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-ovpn
+      job_timeout: 45
+    kcidb_test_suite: kselftest.net-ovpn
+
+  kselftest-net-packetdrill-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-packetdrill
+      job_timeout: 45
+    kcidb_test_suite: kselftest.net-packetdrill
+
+  kselftest-net-ppp-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-params-pull-labs
+      rootfs_ref: forky-kselftest-net
+      collection: net-ppp
+      job_timeout: 30
+    kcidb_test_suite: kselftest.net-ppp
 
   kselftest-x86-pull-labs:
     template: kselftest-pull-labs.jinja2
