@@ -2843,6 +2843,7 @@ scheduler:
       result: pass
     runtime: *lava-broonie-runtime
     platforms:
+      - bcm2711-rpi-4-b
       - imx8mp-verdin-nonwifi-dahlia
 
   - job: rt-tests-cyclicdeadline
