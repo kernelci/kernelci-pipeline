@@ -293,14 +293,16 @@ jobs:
 
   # These need to run in something like qemu that uses a local disk
   # since they change the network configuration which disrupts NFS.
-  kselftest-net-pull-labs:
+  kselftest-net-shard1-pull-labs: &kselftest-net-pull-labs-job
     template: kselftest-pull-labs.jinja2
     kind: job
     priority: low
-    params:
+    params: &kselftest-net-pull-labs-params
       <<: *kselftest-params-pull-labs
       collection: net
-      job_timeout: 180
+      job_timeout: 150
+      shard_number: 3
+      shard_index: 1
     rules:
       tree:
         - mainline
@@ -310,6 +312,18 @@ jobs:
         - net-next
         - netdev-testing
     kcidb_test_suite: kselftest.net
+
+  kselftest-net-shard2-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-net-pull-labs-params
+      shard_index: 2
+
+  kselftest-net-shard3-pull-labs:
+    <<: *kselftest-net-pull-labs-job
+    params:
+      <<: *kselftest-net-pull-labs-params
+      shard_index: 3
 
   kselftest-x86-pull-labs:
     template: kselftest-pull-labs.jinja2
