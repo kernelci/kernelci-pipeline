@@ -9,6 +9,7 @@ import hashlib
 import json
 import logging
 import os
+import posixpath
 import re
 import sys
 import tempfile
@@ -227,15 +228,19 @@ def _upload_patches(patches, email, nodeid):
     return urls
 
 
-def _upload_file(storage, job_node, source_name, destination_name=None):
+def _upload_file(
+    storage, job_node, source_name, destination_name=None, upload_prefix=None
+):
     if not destination_name:
         destination_name = source_name
-    upload_dir = "-".join((job_node["name"], job_node["id"]))
+    job_dir = "-".join((job_node["name"], job_node["id"]))
+    prefix = (upload_prefix or "").strip("/")
+    upload_dir = posixpath.join(prefix, job_dir) if prefix else job_dir
     # remove GET parameters from destination_name
     return storage.upload_single((source_name, destination_name), upload_dir)
 
 
-def _upload_callback_data(data, job_node, storage):
+def _upload_callback_data(data, job_node, storage, upload_prefix=None):
     filename = "lava_callback.json.gz"
     # Temporarily we dont remove log field
     # data.pop('log', None)
@@ -248,10 +253,10 @@ def _upload_callback_data(data, job_node, storage):
             serjson = json.dumps(data, indent=4)
             f.write(serjson)
         src = os.path.join(tmp_dir, filename)
-        return _upload_file(storage, job_node, src, filename)
+        return _upload_file(storage, job_node, src, filename, upload_prefix)
 
 
-def _upload_log(log_parser, job_node, storage):
+def _upload_log(log_parser, job_node, storage, upload_prefix=None):
     # create temporary file to store log with gzip
     id = job_node["id"]
     with tempfile.TemporaryDirectory(suffix=id) as tmp_dir:
@@ -266,10 +271,10 @@ def _upload_log(log_parser, job_node, storage):
 
             f.write(sanitized_data)
         src = os.path.join(tmp_dir, "lava_log.txt.gz")
-        return _upload_file(storage, job_node, src, "log.txt.gz")
+        return _upload_file(storage, job_node, src, "log.txt.gz", upload_prefix)
 
 
-def _upload_lava_yaml(log_parser, job_node, storage):
+def _upload_lava_yaml(log_parser, job_node, storage, upload_prefix=None):
     """Upload structured LAVA log as YAML."""
     id = job_node["id"]
     with tempfile.TemporaryDirectory(suffix=id) as tmp_dir:
@@ -282,7 +287,9 @@ def _upload_lava_yaml(log_parser, job_node, storage):
             with open(yaml_path, "w") as f:
                 yaml.dump(log_data, f, default_flow_style=False)
 
-            return _upload_file(storage, job_node, yaml_path, "lava-logs.yaml")
+            return _upload_file(
+                storage, job_node, yaml_path, "lava-logs.yaml", upload_prefix
+            )
         except Exception as e:
             logger.warning(f"Failed to upload lava-logs.yaml: {e}")
             return None
@@ -324,7 +331,7 @@ async def read_root():
     return HTMLResponse(content=page)
 
 
-def async_job_submit(api_helper, node_id, job_callback):
+def async_job_submit(api_helper, node_id, job_callback, upload_prefix=None):
     """
     Heavy lifting is done in a separate thread to avoid blocking the callback
     handler. This is not ideal as we don't have a way to report errors back to
@@ -354,19 +361,23 @@ def async_job_submit(api_helper, node_id, job_callback):
         storage = _get_storage(storage_config_name)
 
         if log_parser:
-            log_txt_url = _upload_log(log_parser, job_node, storage)
+            log_txt_url = _upload_log(
+                log_parser, job_node, storage, upload_prefix
+            )
             if log_txt_url:
                 job_node["artifacts"]["lava_log"] = log_txt_url
                 logger.info(f"Log uploaded to {log_txt_url}")
             else:
                 logger.warning("Failed to upload log")
                 metrics.add("lava_callback_late_fail_total", 1)
-            lava_yaml_url = _upload_lava_yaml(log_parser, job_node, storage)
+            lava_yaml_url = _upload_lava_yaml(
+                log_parser, job_node, storage, upload_prefix
+            )
             if lava_yaml_url:
                 job_node["artifacts"]["lava_logs"] = lava_yaml_url
                 logger.info(f"LAVA YAML uploaded to {lava_yaml_url}")
             callback_json_url = _upload_callback_data(
-                callback_data, job_node, storage
+                callback_data, job_node, storage, upload_prefix
             )
             if callback_json_url:
                 job_node["artifacts"]["callback_data"] = callback_json_url
@@ -483,12 +494,14 @@ def _emit_test_results(emitter, child_nodes, common, suite=None):
             _emit_test_results(emitter, sub_children, common, suite=name)
 
 
-def submit_job(api_helper, node_id, job_callback):
+def submit_job(api_helper, node_id, job_callback, upload_prefix=None):
     """
     Spawn a thread to do the job submission without blocking
     the callback
     """
-    executor.submit(async_job_submit, api_helper, node_id, job_callback)
+    executor.submit(
+        async_job_submit, api_helper, node_id, job_callback, upload_prefix
+    )
 
 
 # POST /node/<node_id>
@@ -538,7 +551,8 @@ async def callback(node_id: str, request: Request):
     api_token = os.getenv("KCI_API_TOKEN")
     api_helper = _get_api_helper(api_config_name, api_token)
 
-    submit_job(api_helper, node_id, job_callback)
+    upload_prefix = tokens.get("storage_upload_prefix")
+    submit_job(api_helper, node_id, job_callback, upload_prefix)
 
     item = {}
     item["message"] = "OK"
