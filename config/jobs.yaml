@@ -650,26 +650,26 @@ jobs:
       <<: *kbuild-kselftest-rules
 
   # Default config and build only job
-  kbuild-gcc-14-arc-build-only: &kbuild-gcc-14-arc-job
+  kbuild-gcc-16-arc-build-only: &kbuild-gcc-16-arc-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:arc-kselftest-kernelci
-    params: &kbuild-gcc-14-arc-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:arc-kselftest-kernelci
+    params: &kbuild-gcc-16-arc-params
       arch: arc
-      compiler: gcc-14
-      cross_compile: 'arc-elf32-'
+      compiler: gcc-16
+      cross_compile: 'arc-linux-gnu-'
       defconfig: haps_hs_smp_defconfig
     rules: *build-only-trees-rules
 
-  kbuild-gcc-14-arc-hs_smp_defconfig-allnoconfig:
-    <<: *kbuild-gcc-14-arc-job
+  kbuild-gcc-16-arc-hs_smp_defconfig-allnoconfig:
+    <<: *kbuild-gcc-16-arc-job
     params:
-      <<: *kbuild-gcc-14-arc-params
+      <<: *kbuild-gcc-16-arc-params
       defconfig:
         - haps_hs_smp_defconfig
         - allnoconfig
 
-  kbuild-gcc-14-arc-haps_hs_smp_defconfig:
-    <<: *kbuild-gcc-14-arc-job
+  kbuild-gcc-16-arc-haps_hs_smp_defconfig:
+    <<: *kbuild-gcc-16-arc-job
     rules:
       tree:
       - 'kernelci'
@@ -678,10 +678,10 @@ jobs:
       - 'next'
       - 'sashal-next'
 
-  kbuild-gcc-14-arc-mainline: &kbuild-gcc-14-arc-mainline-job
-    <<: *kbuild-gcc-14-arc-job
-    params: &kbuild-gcc-14-arc-mainline-params
-      <<: *kbuild-gcc-14-arc-params
+  kbuild-gcc-16-arc-mainline: &kbuild-gcc-16-arc-mainline-job
+    <<: *kbuild-gcc-16-arc-job
+    params: &kbuild-gcc-16-arc-mainline-params
+      <<: *kbuild-gcc-16-arc-params
       fragments:
         - 'debug'
         - 'kselftest'
@@ -694,10 +694,10 @@ jobs:
         - 'mainline'
         - 'sashal-next'
 
-  kbuild-gcc-14-arc-mainline-allnoconfig:
-    <<: *kbuild-gcc-14-arc-mainline-job
+  kbuild-gcc-16-arc-mainline-allnoconfig:
+    <<: *kbuild-gcc-16-arc-mainline-job
     params:
-      <<: *kbuild-gcc-14-arc-mainline-params
+      <<: *kbuild-gcc-16-arc-mainline-params
       defconfig:
         - haps_hs_smp_defconfig
         - allnoconfig
@@ -1359,12 +1359,12 @@ jobs:
       - 'stable-rt:v5.15-rt'
       - 'stable-rt:v5.15-rt-next'
 
-  kbuild-gcc-14-i386: &kbuild-gcc-14-i386-job
+  kbuild-gcc-16-i386: &kbuild-gcc-16-i386-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:x86-kselftest-kernelci
-    params: &kbuild-gcc-14-i386-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:x86-kselftest-kernelci
+    params: &kbuild-gcc-16-i386-params
       arch: i386
-      compiler: gcc-14
+      compiler: gcc-16
       defconfig: i386_defconfig
     rules:
       tree:
@@ -1386,10 +1386,10 @@ jobs:
       - 'stable'
       - 'sashal-next'
 
-  kbuild-gcc-14-i386-allnoconfig:
-    <<: *kbuild-gcc-14-i386-job
+  kbuild-gcc-16-i386-allnoconfig:
+    <<: *kbuild-gcc-16-i386-job
     params:
-      <<: *kbuild-gcc-14-i386-params
+      <<: *kbuild-gcc-16-i386-params
       defconfig: allnoconfig
     rules:
       tree:
@@ -1399,10 +1399,10 @@ jobs:
       - 'next'
       - 'sashal-next'
 
-  kbuild-gcc-14-i386-android-allnoconfig:
-    <<: *kbuild-gcc-14-i386-job
+  kbuild-gcc-16-i386-android-allnoconfig:
+    <<: *kbuild-gcc-16-i386-job
     params:
-      <<: *kbuild-gcc-14-i386-params
+      <<: *kbuild-gcc-16-i386-params
       defconfig:
         - i386_defconfig
         - allnoconfig
@@ -1412,19 +1412,19 @@ jobs:
       - 'android'
       - 'sashal-next'
 
-  kbuild-gcc-14-i386-kselftest:
-    <<: *kbuild-gcc-14-i386-job
+  kbuild-gcc-16-i386-kselftest:
+    <<: *kbuild-gcc-16-i386-job
     params:
-      <<: *kbuild-gcc-14-i386-params
+      <<: *kbuild-gcc-16-i386-params
       fragments:
         - 'kselftest'
     rules:
       <<: *kbuild-kselftest-rules
 
-  kbuild-gcc-14-i386-mainline: &kbuild-gcc-14-i386-mainline-job
-    <<: *kbuild-gcc-14-i386-job
-    params: &kbuild-gcc-14-i386-mainline-params
-      <<: *kbuild-gcc-14-i386-params
+  kbuild-gcc-16-i386-mainline: &kbuild-gcc-16-i386-mainline-job
+    <<: *kbuild-gcc-16-i386-job
+    params: &kbuild-gcc-16-i386-mainline-params
+      <<: *kbuild-gcc-16-i386-params
       fragments:
         - 'debug'
         - 'kselftest'
@@ -1433,24 +1433,24 @@ jobs:
       tree:
         - 'mainline'
 
-  kbuild-gcc-14-i386-mainline-allnoconfig:
-    <<: *kbuild-gcc-14-i386-mainline-job
+  kbuild-gcc-16-i386-mainline-allnoconfig:
+    <<: *kbuild-gcc-16-i386-mainline-job
     params:
-      <<: *kbuild-gcc-14-i386-mainline-params
+      <<: *kbuild-gcc-16-i386-mainline-params
       defconfig:
         - defconfig
         - allnoconfig
 
-  kbuild-gcc-14-i386-mfd:
-    <<: *kbuild-gcc-14-i386-job
+  kbuild-gcc-16-i386-mfd:
+    <<: *kbuild-gcc-16-i386-job
     rules:
       tree:
       - 'lee-mfd'
 
-  kbuild-gcc-14-i386-tinyconfig:
-    <<: *kbuild-gcc-14-i386-job
+  kbuild-gcc-16-i386-tinyconfig:
+    <<: *kbuild-gcc-16-i386-job
     params:
-      <<: *kbuild-gcc-14-i386-params
+      <<: *kbuild-gcc-16-i386-params
       defconfig: tinyconfig
     rules:
       tree:
@@ -1459,13 +1459,13 @@ jobs:
       - 'stable'
       - 'sashal-next'
 
-  kbuild-gcc-14-loongarch: &kbuild-gcc-14-loongarch-job
+  kbuild-gcc-16-loongarch: &kbuild-gcc-16-loongarch-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:loongarch-kselftest-kernelci
-    params: &kbuild-gcc-14-loongarch-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:loongarch-kselftest-kernelci
+    params: &kbuild-gcc-16-loongarch-params
       backend: tuxmake
       arch: loongarch
-      compiler: gcc-14
+      compiler: gcc-16
       cross_compile: 'loongarch64-linux-gnu-'
       defconfig: defconfig
     rules:
@@ -1480,17 +1480,10 @@ jobs:
       - 'next'
       - 'sashal-next'
 
-  kbuild-gcc-15-loongarch:
-    <<: *kbuild-gcc-14-loongarch-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-15:loongarch-kselftest-kernelci
+  kbuild-gcc-16-loongarch-allnoconfig:
+    <<: *kbuild-gcc-16-loongarch-job
     params:
-      <<: *kbuild-gcc-14-loongarch-params
-      compiler: gcc-15
-
-  kbuild-gcc-14-loongarch-allnoconfig:
-    <<: *kbuild-gcc-14-loongarch-job
-    params:
-      <<: *kbuild-gcc-14-loongarch-params
+      <<: *kbuild-gcc-16-loongarch-params
       defconfig:
         - defconfig
         - allnoconfig
@@ -1503,20 +1496,20 @@ jobs:
         - 'sashal-next'
 
   # Default config and build only job
-  kbuild-gcc-14-loongarch-build-only:
-    <<: *kbuild-gcc-14-loongarch-job
+  kbuild-gcc-16-loongarch-build-only:
+    <<: *kbuild-gcc-16-loongarch-job
     rules:
       <<: *build-only-trees-rules
       min_version:
         version: 6
         patchlevel: 6
 
-  kbuild-gcc-14-mips-32r2el_defconfig: &kbuild-gcc-14-mips-job
+  kbuild-gcc-16-mips-32r2el_defconfig: &kbuild-gcc-16-mips-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:mips-kselftest-kernelci
-    params: &kbuild-gcc-14-mips-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:mips-kselftest-kernelci
+    params: &kbuild-gcc-16-mips-params
       arch: mips
-      compiler: gcc-14
+      compiler: gcc-16
       cross_compile: 'mips-linux-gnu-'
       defconfig: 32r2el_defconfig
     rules:
@@ -1527,10 +1520,10 @@ jobs:
       - 'next'
       - 'sashal-next'
 
-  kbuild-gcc-14-mips-allnoconfig:
-    <<: *kbuild-gcc-14-mips-job
+  kbuild-gcc-16-mips-allnoconfig:
+    <<: *kbuild-gcc-16-mips-job
     params:
-      <<: *kbuild-gcc-14-mips-params
+      <<: *kbuild-gcc-16-mips-params
       defconfig:
         - 32r2el_defconfig
         - allnoconfig
@@ -1540,14 +1533,14 @@ jobs:
         - 'sashal-next'
 
   # Default config and build only job
-  kbuild-gcc-14-mips-build-only:
-    <<: *kbuild-gcc-14-mips-job
+  kbuild-gcc-16-mips-build-only:
+    <<: *kbuild-gcc-16-mips-job
     rules: *build-only-trees-rules
 
-  kbuild-gcc-14-mips-mainline: &kbuild-gcc-14-mips-mainline-job
-    <<: *kbuild-gcc-14-mips-job
-    params: &kbuild-gcc-14-mips-mainline-params
-      <<: *kbuild-gcc-14-mips-params
+  kbuild-gcc-16-mips-mainline: &kbuild-gcc-16-mips-mainline-job
+    <<: *kbuild-gcc-16-mips-job
+    params: &kbuild-gcc-16-mips-mainline-params
+      <<: *kbuild-gcc-16-mips-params
       fragments:
         - 'debug'
         - 'kselftest'
@@ -1557,21 +1550,21 @@ jobs:
         - 'mainline'
         - 'sashal-next'
 
-  kbuild-gcc-14-mips-mainline-allnoconfig:
-    <<: *kbuild-gcc-14-mips-mainline-job
+  kbuild-gcc-16-mips-mainline-allnoconfig:
+    <<: *kbuild-gcc-16-mips-mainline-job
     params:
-      <<: *kbuild-gcc-14-mips-mainline-params
+      <<: *kbuild-gcc-16-mips-mainline-params
       defconfig:
         - 32r2el_defconfig
         - allnoconfig
 
-  kbuild-gcc-14-powerpc: &kbuild-gcc-14-powerpc-job
+  kbuild-gcc-16-powerpc: &kbuild-gcc-16-powerpc-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:powerpc-kselftest-kernelci
-    params: &kbuild-gcc-14-powerpc-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:powerpc-kselftest-kernelci
+    params: &kbuild-gcc-16-powerpc-params
       backend: tuxmake
       arch: powerpc
-      compiler: gcc-14
+      compiler: gcc-16
       cross_compile: 'powerpc64le-linux-gnu-'
       defconfig: ppc64le_defconfig
     rules:
@@ -1583,17 +1576,10 @@ jobs:
       - 'next'
       - 'sashal-next'
 
-  kbuild-gcc-15-powerpc:
-    <<: *kbuild-gcc-14-powerpc-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-15:powerpc-kselftest-kernelci
+  kbuild-gcc-16-powerpc-allnoconfig:
+    <<: *kbuild-gcc-16-powerpc-job
     params:
-      <<: *kbuild-gcc-14-powerpc-params
-      compiler: gcc-15
-
-  kbuild-gcc-14-powerpc-allnoconfig:
-    <<: *kbuild-gcc-14-powerpc-job
-    params:
-      <<: *kbuild-gcc-14-powerpc-params
+      <<: *kbuild-gcc-16-powerpc-params
       defconfig:
         - ppc64le_defconfig
         - allnoconfig
@@ -1603,8 +1589,8 @@ jobs:
         - 'sashal-next'
 
   # Default config and build only job
-  kbuild-gcc-14-powerpc-build-only:
-    <<: *kbuild-gcc-14-powerpc-job
+  kbuild-gcc-16-powerpc-build-only:
+    <<: *kbuild-gcc-16-powerpc-job
     rules: *build-only-trees-rules
 
   kbuild-gcc-14-riscv: &kbuild-gcc-14-riscv-job
@@ -1699,13 +1685,13 @@ jobs:
       - 'riscv'
       - 'sashal-next'
 
-  kbuild-gcc-14-s390: &kbuild-gcc-14-s390-job
+  kbuild-gcc-16-s390: &kbuild-gcc-16-s390-job
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:s390-kselftest-kernelci
-    params: &kbuild-gcc-14-s390-params
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:s390-kselftest-kernelci
+    params: &kbuild-gcc-16-s390-params
       backend: tuxmake
       arch: s390
-      compiler: gcc-14
+      compiler: gcc-16
       cross_compile: 's390x-linux-gnu-'
       defconfig: defconfig
     rules:
@@ -1717,17 +1703,10 @@ jobs:
       - 'next'
       - 'sashal-next'
 
-  kbuild-gcc-15-s390:
-    <<: *kbuild-gcc-14-s390-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-15:s390-kselftest-kernelci
+  kbuild-gcc-16-s390-allnoconfig:
+    <<: *kbuild-gcc-16-s390-job
     params:
-      <<: *kbuild-gcc-14-s390-params
-      compiler: gcc-15
-
-  kbuild-gcc-14-s390-allnoconfig:
-    <<: *kbuild-gcc-14-s390-job
-    params:
-      <<: *kbuild-gcc-14-s390-params
+      <<: *kbuild-gcc-16-s390-params
       defconfig:
         - defconfig
         - allnoconfig
@@ -1737,16 +1716,16 @@ jobs:
         - 'sashal-next'
 
   # Default config and build only job
-  kbuild-gcc-14-s390-build-only:
-    <<: *kbuild-gcc-14-s390-job
+  kbuild-gcc-16-s390-build-only:
+    <<: *kbuild-gcc-16-s390-job
     rules: *build-only-trees-rules
 
-  kbuild-gcc-14-um:
+  kbuild-gcc-16-um:
     <<: *kbuild-job
-    image: ghcr.io/kernelci/{image_prefix}gcc-14:x86-kselftest-kernelci
+    image: ghcr.io/kernelci/{image_prefix}gcc-16:x86-kselftest-kernelci
     params:
       arch: um
-      compiler: gcc-14
+      compiler: gcc-16
       defconfig: defconfig
       kselftest: disable
     rules:
