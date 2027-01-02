@@ -1519,6 +1519,12 @@ scheduler:
       - hamoa-evk
       - purwa-evk
 
+  - job: kselftest-cachestat
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
+
   - job: kselftest-capabilities
     event: *kbuild-gcc-14-arm-node-event
     runtime: *lava-broonie-runtime
@@ -1586,6 +1592,12 @@ scheduler:
       - qcs9100-ride
       - hamoa-evk
       - purwa-evk
+
+  - job: kselftest-core
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
 
   - job: kselftest-coredump
     event: *kbuild-gcc-14-arm-node-event
@@ -1659,6 +1671,12 @@ scheduler:
       - qcs8300-ride
       - qcs9100-ride
       - sm8750-mtp
+
+  - job: kselftest-drivers-dma-buf
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-verdin-nonwifi-dahlia
 
   - job: kselftest-dt
     event: *kbuild-gcc-14-arm-node-event
@@ -1747,6 +1765,102 @@ scheduler:
     runtime: *lava-broonie-runtime
     platforms:
       - beaglebone-black
+
+  - job: kselftest-filesystems-empty-mntns
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-h5-libretech-all-h3-cc
+
+  - job: kselftest-filesystems-eventfd
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - meson-gxl-s905x-libretech-cc
+
+  - job: kselftest-filesystems-failfs
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
+
+  - job: kselftest-filesystems-fscontext-ns
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
+
+  - job: kselftest-filesystems-fsmount-ns
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-verdin-nonwifi-dahlia
+
+  - job: kselftest-filesystems-fuse
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-h5-libretech-all-h3-cc
+
+  - job: kselftest-filesystems-mntns-unbindable
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - meson-gxl-s905x-libretech-cc
+
+  - job: kselftest-filesystems-mount-notify
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
+
+  - job: kselftest-filesystems-move-mount
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
+
+  - job: kselftest-filesystems-nsfs
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-verdin-nonwifi-dahlia
+
+  - job: kselftest-filesystems-open-tree-ns
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-h5-libretech-all-h3-cc
+
+  - job: kselftest-filesystems-overlayfs
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
+
+  - job: kselftest-filesystems-statmount
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
+
+  - job: kselftest-filesystems-umount-propagation
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - meson-gxl-s905x-libretech-cc
+
+  - job: kselftest-filesystems-xattr
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-verdin-nonwifi-dahlia
+
+  - job: kselftest-fpu
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
 
   - job: kselftest-ftrace
     event:
@@ -1896,6 +2010,12 @@ scheduler:
     platforms:
       - bcm2837-rpi-3-b-plus
 
+  - job: kselftest-kselftest-harness
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
+
   - job: kselftest-kvm
     event:
       <<: *node-event-kbuild
@@ -1952,6 +2072,12 @@ scheduler:
     platforms:
       - beaglebone-black
 
+  - job: kselftest-membarrier
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-h5-libretech-all-h3-cc
+
   - job: kselftest-memfd
     event:
       <<: *node-event-kbuild
@@ -1967,6 +2093,12 @@ scheduler:
     runtime: *lava-broonie-runtime
     platforms:
       - beaglebone-black
+
+  - job: kselftest-mincore
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - meson-gxl-s905x-libretech-cc
 
   - job: kselftest-mm
     event:
@@ -1992,6 +2124,18 @@ scheduler:
     platforms:
       - bcm2711-rpi-4-b
 
+  - job: kselftest-mount
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-verdin-nonwifi-dahlia
+
+  - job: kselftest-mount-setattr
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
+
   - job: kselftest-mqueue
     event: *kbuild-gcc-14-arm-node-event
     runtime: *lava-broonie-runtime
@@ -2003,6 +2147,30 @@ scheduler:
     runtime: *lava-broonie-runtime
     platforms:
       - meson-gxl-s905x-libretech-cc
+
+  - job: kselftest-namespaces
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
+
+  - job: kselftest-nolibc
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-h5-libretech-all-h3-cc
+
+  - job: kselftest-pid-namespace
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - meson-gxl-s905x-libretech-cc
+
+  - job: kselftest-pidfd
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-verdin-nonwifi-dahlia
 
   - job: kselftest-ptrace
     event:
@@ -2181,6 +2349,18 @@ scheduler:
     runtime: *lava-broonie-runtime
     platforms:
       - bcm2711-rpi-4-b
+
+  - job: kselftest-sched-deadline
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - sun50i-a64-pine64-plus
+
+  - job: kselftest-size
+    event: *kbuild-gcc-14-arm64-node-event
+    runtime: *lava-broonie-runtime
+    platforms:
+      - imx8mp-evk
 
   - job: kselftest-splice
     event:

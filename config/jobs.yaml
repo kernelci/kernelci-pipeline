@@ -2115,6 +2115,18 @@ jobs:
       collections: breakpoints
     kcidb_test_suite: kselftest.breakpoints
 
+  kselftest-cachestat:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: cachestat
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 6
+    kcidb_test_suite: kselftest.cachestat
+
   kselftest-capabilities:
     <<: *kselftest-job
     params:
@@ -2142,6 +2154,13 @@ jobs:
       <<: *kselftest-params-ramdisk
       collections: clone3
     kcidb_test_suite: kselftest.clone3
+
+  kselftest-core:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: core
+    kcidb_test_suite: kselftest.core
 
   kselftest-coredump:
     <<: *kselftest-job
@@ -2268,6 +2287,13 @@ jobs:
       collections: dmabuf-heaps
     kcidb_test_suite: kselftest.dmabuf-heaps
 
+  kselftest-drivers-dma-buf:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: drivers/dma-buf
+    kcidb_test_suite: kselftest.drivers-dma-buf
+
   kselftest-dt:
     <<: *kselftest-job
     params:
@@ -2326,6 +2352,193 @@ jobs:
       <<: *kselftest-params
       collections: fchmodat2
     kcidb_test_suite: kselftest.fchmodat2
+
+  kselftest-filesystems-empty-mntns:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/empty_mntns
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 1
+    kcidb_test_suite: kselftest.filesystems-empty_mntns
+
+  kselftest-filesystems-eventfd:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/eventfd
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 3
+    kcidb_test_suite: kselftest.filesystems-eventfd
+
+  kselftest-filesystems-failfs:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/failfs
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 3
+    kcidb_test_suite: kselftest.filesystems-failfs
+
+  kselftest-filesystems-fscontext-ns:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/fscontext_ns
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 2
+    kcidb_test_suite: kselftest.filesystems-fscontext_ns
+
+  kselftest-filesystems-fsmount-ns:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/fsmount_ns
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 1
+    kcidb_test_suite: kselftest.filesystems-fsmount_ns
+
+  kselftest-filesystems-fuse:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/fuse
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 18
+    kcidb_test_suite: kselftest.filesystems-fuse
+
+  kselftest-filesystems-mntns-unbindable:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/mntns_unbindable
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 3
+    kcidb_test_suite: kselftest.filesystems-mntns_unbindable
+
+  kselftest-filesystems-mount-notify:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/mount-notify
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 15
+    kcidb_test_suite: kselftest.filesystems-mount-notify
+
+  kselftest-filesystems-move-mount:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/move_mount
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 1
+    kcidb_test_suite: kselftest.filesystems-move_mount
+
+  kselftest-filesystems-nsfs:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/nsfs
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 2
+    kcidb_test_suite: kselftest.filesystems-nsfs
+
+  kselftest-filesystems-open-tree-ns:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/open_tree_ns
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 3
+    kcidb_test_suite: kselftest.filesystems-open_tree_ns
+
+  kselftest-filesystems-overlayfs:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/overlayfs
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 12
+    kcidb_test_suite: kselftest.filesystems-overlayfs
+
+  kselftest-filesystems-statmount:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/statmount
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 12
+    kcidb_test_suite: kselftest.filesystems-statmount
+
+  kselftest-filesystems-umount-propagation:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/umount_propagation
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 3
+    kcidb_test_suite: kselftest.filesystems-umount_propagation
+
+  kselftest-filesystems-xattr:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: filesystems/xattr
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 3
+    kcidb_test_suite: kselftest.filesystems-xattr
+
+  kselftest-fpu:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: fpu
+    kcidb_test_suite: kselftest.fpu
 
   kselftest-ftrace:
     <<: *kselftest-job
@@ -2397,6 +2610,18 @@ jobs:
       collections: kcmp
     kcidb_test_suite: kselftest.kcmp
 
+  kselftest-kselftest-harness:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: kselftest_harness
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 16
+    kcidb_test_suite: kselftest.kselftest_harness
+
   kselftest-kvm:
     <<: *kselftest-job
     params:
@@ -2426,6 +2651,13 @@ jobs:
       collections: lsm
     kcidb_test_suite: kselftest.lsm
 
+  kselftest-membarrier:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: membarrier
+    kcidb_test_suite: kselftest.membarrier
+
   kselftest-memfd:
     <<: *kselftest-job
     params:
@@ -2434,6 +2666,13 @@ jobs:
     kcidb_test_suite: kselftest.memfd
 
   # No hugepages allocation (for architectures without it)
+  kselftest-mincore:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: mincore
+    kcidb_test_suite: kselftest.mincore
+
   kselftest-mm:
     <<: *kselftest-job
     params:
@@ -2460,12 +2699,55 @@ jobs:
       collections: mm
     kcidb_test_suite: kselftest.mm
 
+  kselftest-mount:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: mount
+    kcidb_test_suite: kselftest.mount
+
+  kselftest-mount-setattr:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: mount_setattr
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 5
+        patchlevel: 15
+    kcidb_test_suite: kselftest.mount_setattr
+
   kselftest-mqueue:
     <<: *kselftest-job
     params:
       <<: *kselftest-params
       collections: mqueue
     kcidb_test_suite: kselftest.mqueue
+
+  kselftest-namespaces:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: namespaces
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 5
+    kcidb_test_suite: kselftest.namespaces
+
+  kselftest-nolibc:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: nolibc
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 6
+        patchlevel: 17
+    kcidb_test_suite: kselftest.nolibc
 
   kselftest-perf-events:
     <<: *kselftest-job
@@ -2480,6 +2762,20 @@ jobs:
       <<: *kselftest-params-ramdisk
       collections: perf_events
     kcidb_test_suite: kselftest.perf_events
+
+  kselftest-pid-namespace:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: pid_namespace
+    kcidb_test_suite: kselftest.pid_namespace
+
+  kselftest-pidfd:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: pidfd
+    kcidb_test_suite: kselftest.pidfd
 
   kselftest-proc:
     <<: *kselftest-job
@@ -2545,6 +2841,18 @@ jobs:
       job_timeout: 30
     kcidb_test_suite: kselftest.rseq
 
+  kselftest-sched-deadline:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: sched/deadline
+    rules:
+      <<: *kselftest-rules
+      min_version:
+        version: 7
+        patchlevel: 5
+    kcidb_test_suite: kselftest.sched-deadline
+
   kselftest-seccomp:
     <<: *kselftest-job
     params:
@@ -2558,6 +2866,13 @@ jobs:
       <<: *kselftest-params
       collections: signal
     kcidb_test_suite: kselftest.signal
+
+  kselftest-size:
+    <<: *kselftest-job
+    params:
+      <<: *kselftest-params
+      collections: size
+    kcidb_test_suite: kselftest.size
 
   kselftest-splice:
     <<: *kselftest-job
